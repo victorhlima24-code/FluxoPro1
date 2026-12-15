@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>FluxoPro Enterprise - Gestão Financeira Inteligente</title>
   <link rel="stylesheet" href="style.css">
-
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#a855f7">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" defer></script>
@@ -18,7 +16,6 @@
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js" defer></script>
   <script src="https://cdn.pluggy.ai/pluggy-connect/latest/pluggy-connect.js" defer></script>
-
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -26,9 +23,7 @@
   <div id="toast-container"></div>
 
   <!-- BANNER OFFLINE -->
-  <div id="offline-banner" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #f59e0b; color: #1a1a1a; text-align: center; padding: 8px; font-weight: 700; font-size: 13px; z-index: 99998;">
-    ⚠️ Sem ligação à internet — a mostrar dados em cache
-  </div>
+  <div id="offline-banner" style="display: none;">⚠️ Sem ligação à internet — a mostrar dados em cache</div>
 
   <!-- MODAL DE CONFIRMAÇÃO -->
   <div id="custom-modal" class="modal-overlay" style="display: none;">
@@ -42,7 +37,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE PRÉ-VISUALIZAÇÃO DE COMPROVATIVOS -->
+  <!-- MODAL DE COMPROVATIVOS -->
   <div id="receipt-modal" class="modal-overlay" style="display: none; z-index: 100000;">
     <div class="modal-card" style="max-width: 800px; width: 90%; max-height: 90vh; display: flex; flex-direction: column;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
@@ -53,7 +48,7 @@
     </div>
   </div>
 
-  <!-- MODAL SÉRIE RECORRENTE -->
+  <!-- MODAL SÉRIE -->
   <div id="series-modal" class="modal-overlay" style="display: none;">
     <div class="modal-card series-modal-card">
       <h3>Editar Série Recorrente</h3>
@@ -69,7 +64,7 @@
     </div>
   </div>
 
-  <!-- PALETA DE COMANDOS (Ctrl+K) -->
+  <!-- PALETA DE COMANDOS -->
   <div id="command-palette" class="modal-overlay" style="display: none; z-index: 200000; align-items: flex-start; padding-top: 80px;">
     <div class="modal-card" style="max-width: 620px; width: 90%; padding: 0; text-align: left; overflow: hidden;">
       <div style="padding: 16px; border-bottom: 1px solid var(--border-color);">
@@ -82,38 +77,195 @@
     </div>
   </div>
 
-  <!-- LANDING PAGE -->
-  <div id="landing-screen" style="display: block; width: 100%; min-height: 100vh; background: var(--bg-primary); overflow-y: auto; position: absolute; top: 0; left: 0; z-index: 9999;">
-    <nav style="width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; padding: 24px 20px; margin: 0 auto; position: fixed; top: 0; left: 0; right: 0; background: rgba(9, 7, 15, 0.95); backdrop-filter: blur(16px); z-index: 1000; border-bottom: 1px solid var(--border-color);">
+  <!-- CALCULADORA RÁPIDA -->
+  <div id="calc-modal" class="modal-overlay" style="display: none; z-index: 150000; align-items: flex-start; padding-top: 100px;">
+    <div class="modal-card" style="max-width: 340px; text-align: left;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="margin-bottom: 0;">🧮 Calculadora Rápida</h3>
+        <button onclick="closeQuickCalculator()" class="btn-secondary" style="padding: 4px 10px;">✕</button>
+      </div>
+      <input type="text" id="calc-display" readonly value="0" style="width: 100%; padding: 14px; font-size: 22px; text-align: right; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-main); font-weight: 800; margin-bottom: 12px;">
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;" id="calc-keys"></div>
+    </div>
+  </div>
+
+  <!-- NOTAS RÁPIDAS -->
+  <div id="notes-modal" class="modal-overlay" style="display: none; z-index: 150000; align-items: flex-start; padding-top: 80px;">
+    <div class="modal-card" style="max-width: 520px; text-align: left;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="margin-bottom: 0;">📝 Notas Rápidas</h3>
+        <button onclick="closeNotesPanel()" class="btn-secondary" style="padding: 4px 10px;">✕</button>
+      </div>
+      <div class="form-grid" style="margin-bottom: 12px; grid-template-columns: 1fr;">
+        <input type="text" id="note-title" placeholder="Título da nota">
+      </div>
+      <textarea id="note-content" placeholder="Escreva a sua nota..." rows="4" style="width: 100%; background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px; border-radius: 10px; font-family: inherit; margin-bottom: 12px;"></textarea>
+      <button onclick="saveNote()" class="btn-add" style="width: 100%;">Salvar Nota</button>
+      <div id="notes-list" style="margin-top: 16px; max-height: 280px; overflow-y: auto;"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       LANDING PAGE (introdução profissional)
+       ============================================================ -->
+  <div id="landing-screen" class="landing-root">
+    <nav class="landing-nav">
       <div class="brand-logo" style="margin-bottom: 0; font-size: 24px;">⚡ FluxoPro <span style="font-size: 12px; color: var(--accent-purple); font-weight: 500;">ENTERPRISE</span></div>
-      <div style="display: flex; gap: 12px;">
-        <button type="button" class="btn-secondary" style="padding: 10px 22px; font-size: 13px;" onclick="document.getElementById('landing-screen').style.display='none'; document.getElementById('auth-screen').style.display='flex'; document.getElementById('login-box').style.display='block'; document.getElementById('register-box').style.display='none';">Entrar</button>
-        <button type="button" class="btn-primary" style="padding: 10px 22px; font-size: 13px; width: auto;" onclick="document.getElementById('landing-screen').style.display='none'; document.getElementById('auth-screen').style.display='flex'; document.getElementById('register-box').style.display='block'; document.getElementById('login-box').style.display='none';">Criar Conta</button>
+      <div class="landing-nav-actions">
+        <button type="button" class="btn-secondary" onclick="showAuth('login')">Entrar</button>
+        <button type="button" class="btn-primary" style="width: auto;" onclick="showAuth('register')">Criar Conta</button>
       </div>
     </nav>
 
-    <div style="text-align: center; max-width: 900px; margin: 180px auto 80px; padding: 0 20px;">
-      <span class="tag-chip" style="margin-bottom: 20px; font-size: 12px; padding: 6px 18px; letter-spacing: 1px;">PLATAFORMA FINANCEIRA DE ALTO PADRÃO</span>
-      <h1 style="font-size: 48px; font-weight: 800; line-height: 1.15; margin-bottom: 24px; color: var(--text-main); letter-spacing: -1px;">
-        O controlo financeiro definitivo para o seu negócio e património.
-      </h1>
-      <p style="font-size: 18px; color: var(--text-muted); line-height: 1.6; margin-bottom: 36px; max-width: 750px; margin-left: auto; margin-right: auto;">
-        Sincronize as suas contas bancárias automaticamente via Open Finance (Pluggy), processe recibos com Inteligência Artificial e antecipe decisões com relatórios de nível corporativo.
-      </p>
-    </div>
-
-    <footer style="width: 100%; background: #05030a; border-top: 1px solid var(--border-color); padding: 50px 20px; text-align: center;">
-      <div style="max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; align-items: center;">
-        <div class="brand-logo" style="margin-bottom: 0; font-size: 22px;">⚡ FluxoPro Enterprise</div>
-        <p style="font-size: 13px; color: var(--text-muted); max-width: 500px;">A solução definitiva de inteligência financeira e gestão patrimonial de alto padrão.</p>
-        <div style="font-size: 12px; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.05); width: 100%; padding-top: 24px; margin-top: 10px;">
-          © 2026 FluxoPro Enterprise. Todos os direitos reservados.
+    <section class="landing-hero">
+      <div class="landing-hero-content">
+        <span class="landing-eyebrow">✦ PLATAFORMA FINANCEIRA DE ALTO PADRÃO</span>
+        <h1 class="landing-title">
+          O controlo financeiro definitivo para o seu <span class="landing-gradient">negócio e património</span>.
+        </h1>
+        <p class="landing-subtitle">
+          Sincronize contas bancárias via Open Finance, processe recibos com Inteligência Artificial e antecipe decisões com relatórios executivos de nível corporativo — tudo num só lugar, seguro e privado.
+        </p>
+        <div class="landing-cta">
+          <button type="button" class="btn-primary landing-cta-primary" onclick="showAuth('register')">
+            Começar gratuitamente →
+          </button>
+          <button type="button" class="btn-secondary landing-cta-secondary" onclick="showAuth('login')">
+            Já tenho conta
+          </button>
+        </div>
+        <div class="landing-trust">
+          <div class="trust-item"><strong>🔐</strong> Encriptação AES-256</div>
+          <div class="trust-item"><strong>⚡</strong> Sincronização em tempo real</div>
+          <div class="trust-item"><strong>🤖</strong> IA financeira integrada</div>
+          <div class="trust-item"><strong>🇵🇹</strong> Suporte em português</div>
         </div>
       </div>
+
+      <div class="landing-hero-visual">
+        <div class="hero-card hero-card-1">
+          <div class="hero-card-label">Balanço Geral</div>
+          <div class="hero-card-value success">R$ 14.280,00</div>
+          <div class="hero-card-trend">▲ +12.4% este mês</div>
+        </div>
+        <div class="hero-card hero-card-2">
+          <div class="hero-card-label">Projeção 12 meses</div>
+          <div class="hero-card-value purple">R$ 48.960,00</div>
+          <div class="hero-card-trend">📈 Tendência positiva</div>
+        </div>
+        <div class="hero-card hero-card-3">
+          <div class="hero-card-label">Orçamento mensal</div>
+          <div class="hero-card-value warning">68%</div>
+          <div class="hero-progress"><div class="hero-progress-fill" style="width: 68%;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-features">
+      <div class="landing-section-header">
+        <span class="landing-eyebrow-small">FUNCIONALIDADES</span>
+        <h2>Tudo o que precisa para gerir o seu dinheiro com rigor</h2>
+      </div>
+      <div class="landing-features-grid">
+        <div class="landing-feature">
+          <div class="landing-feature-icon">📊</div>
+          <h3>Painel Financeiro Completo</h3>
+          <p>Receitas, despesas e balanço em tempo real com gráficos interativos e projeção de fluxo de caixa.</p>
+        </div>
+        <div class="landing-feature">
+          <div class="landing-feature-icon">🏦</div>
+          <h3>Open Finance (Pluggy)</h3>
+          <p>Ligue as suas contas bancárias com segurança e importe transações automaticamente.</p>
+        </div>
+        <div class="landing-feature">
+          <div class="landing-feature-icon">🤖</div>
+          <h3>IA Financeira</h3>
+          <p>Leitura automática de recibos, insights inteligentes e sugestões para poupar mais.</p>
+        </div>
+        <div class="landing-feature">
+          <div class="landing-feature-icon">🎯</div>
+          <h3>Planeamento de Metas</h3>
+          <p>Defina objetivos, veja quanto precisa de guardar por mês e acompanhe o progresso.</p>
+        </div>
+        <div class="landing-feature">
+          <div class="landing-feature-icon">📈</div>
+          <h3>Investimentos</h3>
+          <p>Acompanhe a sua carteira, rentabilidade e alocação por tipo de ativo.</p>
+        </div>
+        <div class="landing-feature">
+          <div class="landing-feature-icon">📅</div>
+          <h3>Contas a Pagar</h3>
+          <p>Agende as suas obrigações, receba alertas e pague com 1 clique.</p>
+        </div>
+        <div class="landing-feature">
+          <div class="landing-feature-icon">🔐</div>
+          <h3>Segurança de nível bancário</h3>
+          <p>Encriptação AES-256, 2FA nativo e RLS no Supabase — os seus dados só pertencem a você.</p>
+        </div>
+        <div class="landing-feature">
+          <div class="landing-feature-icon">📤</div>
+          <h3>Exportações executivas</h3>
+          <p>CSV, PDF, Excel e HTML — relatórios profissionais prontos para partilhar.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-steps">
+      <div class="landing-section-header">
+        <span class="landing-eyebrow-small">COMO FUNCIONA</span>
+        <h2>Três passos para dominar o seu património</h2>
+      </div>
+      <div class="landing-steps-grid">
+        <div class="landing-step">
+          <div class="landing-step-number">01</div>
+          <h3>Crie a sua conta</h3>
+          <p>Registo em 30 segundos. Sem cartão de crédito. Sem compromissos.</p>
+        </div>
+        <div class="landing-step">
+          <div class="landing-step-number">02</div>
+          <h3>Sincronize ou adicione</h3>
+          <p>Ligue os seus bancos via Open Finance ou insira os primeiros lançamentos manualmente.</p>
+        </div>
+        <div class="landing-step">
+          <div class="landing-step-number">03</div>
+          <h3>Decida com confiança</h3>
+          <p>Consulte relatórios, projeções e insights para tomar decisões financeiras informadas.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-security">
+      <div class="landing-security-content">
+        <span class="landing-eyebrow-small">SEGURANÇA</span>
+        <h2>Os seus dados financeiros protegidos com o mais alto rigor</h2>
+        <ul class="landing-security-list">
+          <li>🔐 Encriptação AES-256 em repouso e em trânsito</li>
+          <li>🛡️ Row Level Security (RLS) — cada utilizador só acede aos seus próprios dados</li>
+          <li>🔑 Autenticação em Duas Etapas (2FA) com TOTP nativo</li>
+          <li>🚫 Sem venda de dados. Sem publicidade. Sem rastreio.</li>
+          <li>🇪🇺 Infraestrutura alojada em datacenters seguros</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="landing-cta-final">
+      <h2>Pronto para transformar a sua gestão financeira?</h2>
+      <p>Crie a sua conta agora e comece a usar o FluxoPro Enterprise em menos de um minuto.</p>
+      <button type="button" class="btn-primary landing-cta-primary" onclick="showAuth('register')">
+        Criar conta gratuita →
+      </button>
+    </section>
+
+    <footer class="landing-footer">
+      <div class="brand-logo" style="margin-bottom: 0; font-size: 22px;">⚡ FluxoPro Enterprise</div>
+      <p style="font-size: 13px; color: var(--text-muted); max-width: 500px; margin: 12px auto;">A solução definitiva de inteligência financeira e gestão patrimonial de alto padrão.</p>
+      <div class="landing-footer-bottom">© 2026 FluxoPro Enterprise. Todos os direitos reservados.</div>
     </footer>
   </div>
 
-  <!-- ECRÃ DE AUTENTICAÇÃO -->
+  <!-- ============================================================
+       ECRÃ DE AUTENTICAÇÃO
+       ============================================================ -->
   <div id="auth-screen" class="auth-wrapper" style="display: none;">
     <div class="auth-box" id="login-box">
       <div class="brand-logo">⚡ FluxoPro</div>
@@ -127,12 +279,7 @@
       </form>
       <div class="divider"><span>ou continue com</span></div>
       <button type="button" id="btn-google-login" class="btn-google">
-        <svg width="18" height="18" viewBox="0 0 24 24">
-          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-        </svg>
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
         Entrar com o Google
       </button>
       <div class="switch-auth">Primeira vez por cá? <a href="#" id="go-to-register">Criar conta segura</a></div>
@@ -147,13 +294,7 @@
         <div class="input-group"><label>E-mail</label><input type="email" id="reg-email" required placeholder="seu@email.com"></div>
         <div class="input-group"><label>NIF ou Documento</label><input type="text" id="reg-doc" required placeholder="000.000.000" maxlength="18"></div>
         <div class="input-group"><label>Telefone / WhatsApp</label><input type="tel" id="reg-phone" required placeholder="912345678" maxlength="15"></div>
-        <div class="input-group">
-          <label>Perfil de Utilização</label>
-          <select id="reg-profile" class="select-styled">
-            <option value="Pessoal">Pessoa Singular (Uso Pessoal)</option>
-            <option value="Empresarial">Pessoa Coletiva (Empresa / Empresário)</option>
-          </select>
-        </div>
+        <div class="input-group"><label>Perfil de Utilização</label><select id="reg-profile" class="select-styled"><option value="Pessoal">Pessoa Singular (Uso Pessoal)</option><option value="Empresarial">Pessoa Coletiva (Empresa / Empresário)</option></select></div>
         <div class="input-group"><label>Palavra-passe de Acesso</label><input type="password" id="reg-password" required placeholder="••••••••" minlength="8"></div>
         <button type="submit" class="btn-primary">Finalizar Registo Seguro</button>
       </form>
@@ -192,7 +333,9 @@
     </div>
   </div>
 
-  <!-- APLICAÇÃO PRINCIPAL -->
+  <!-- ============================================================
+       APLICAÇÃO PRINCIPAL
+       ============================================================ -->
   <div id="app-screen" class="app-container" style="display: none;">
     <aside class="sidebar">
       <div>
@@ -217,32 +360,37 @@
 
     <main class="main-content">
 
-      <!-- PAINEL PRINCIPAL -->
+      <!-- PAINEL -->
       <div id="section-dashboard" class="page-section">
         <header class="header-bar">
           <div>
             <h1>Painel Financeiro</h1>
-            <p class="subtitle">Bem-vindo(a), <strong id="user-display-name">Utilizador</strong> <small style="opacity: 0.6;">(Dica: Pressione <code>N</code> p/ novo lançamento, <code>Ctrl+K</code> p/ pesquisa global)</small></p>
+            <p class="subtitle">Bem-vindo(a), <strong id="user-display-name">Utilizador</strong> <small style="opacity: 0.6;">(N = novo lançamento · Ctrl+K = pesquisa global)</small></p>
           </div>
           <div class="month-filter-box">
-            <button onclick="openCommandPalette()" class="btn-secondary" title="Pesquisa Global (Ctrl+K)">🔎 Pesquisa Global</button>
-            <button onclick="requestPushNotificationPermission()" class="btn-secondary" id="btn-push-notify" title="Ativar Notificações">🔔 Notificações</button>
-            <button onclick="toggleStealthMode()" class="btn-secondary" id="btn-stealth" title="Ocultar/Mostrar Valores">👁️ Modo Privado</button>
-            <button onclick="toggleCompactMode()" class="btn-secondary" id="btn-compact" title="Modo Compacto">📏 Compacto</button>
+            <button onclick="openCommandPalette()" class="btn-secondary" title="Pesquisa Global">🔎</button>
+            <button onclick="requestPushNotificationPermission()" class="btn-secondary" id="btn-push-notify" title="Notificações">🔔</button>
+            <button onclick="toggleStealthMode()" class="btn-secondary" id="btn-stealth" title="Modo Privado">👁️</button>
+            <button onclick="toggleCompactMode()" class="btn-secondary" id="btn-compact" title="Modo Compacto">📏</button>
+            <button onclick="toggleFocusMode()" class="btn-secondary" id="btn-focus" title="Modo Foco">🎯</button>
+            <button onclick="openQuickCalculator()" class="btn-secondary" title="Calculadora">🧮</button>
+            <button onclick="openNotesPanel()" class="btn-secondary" title="Notas">📝</button>
             <button onclick="sincronizarContaBancaria()" class="btn-primary" style="background: #a855f7; font-size: 0.85rem; padding: 8px 12px;" id="btn-open-finance">🏦 Open Finance</button>
-
-            <label for="month-picker">📅 Mês:</label>
+            <label for="month-picker">📅</label>
             <input type="month" id="month-picker" class="month-input">
-            <label for="dash-account-filter">💼 Conta:</label>
+            <label for="dash-account-filter">💼</label>
             <select id="dash-account-filter" class="month-input"><option value="">Todas as contas</option></select>
             <button id="btn-clear-month" class="btn-secondary">Ver Tudo</button>
           </div>
         </header>
 
-        <div id="painel-insights" style="background: rgba(168, 85, 247, 0.1); padding: 15px; border-radius: 12px; margin-bottom: 20px; color: var(--text-main); border: 1px solid var(--border-color);">
+        <div id="painel-insights" class="panel-card" style="margin-bottom: 20px;">
           <em>A IA está a analisar os seus dados para gerar insights...</em>
           <button id="btn-refresh-insights" class="insights-refresh-btn" onclick="updateAiInsights(true)">🔄 Atualizar com IA</button>
+          <button class="insights-refresh-btn" onclick="showAuditLog()" style="margin-left: 6px; background: rgba(59,130,246,0.15); border-color: #3b82f6;">📋 Histórico</button>
         </div>
+
+        <div id="smart-alerts-box" style="display: none; margin-bottom: 20px;"></div>
 
         <section class="cards-grid">
           <div class="card receita"><h3>Total Receitas</h3><div class="value" id="val-receita">R$ 0,00</div></div>
@@ -251,13 +399,24 @@
         </section>
 
         <section class="panel-card" style="margin-bottom: 24px;">
-          <h2>🔮 Projeção de Fluxo de Caixa Futuro (Saldo Estimado)</h2>
+          <h2>🔮 Projeção de Fluxo de Caixa Futuro</h2>
           <p class="subtitle" style="margin-bottom: 16px;">Estimativa automática com base nas suas contas agendadas e recorrências.</p>
           <div class="simulator-results-grid">
             <div class="simulator-result-card"><span>Próximos 30 Dias</span><h4 id="forecast-30d" style="color: #a855f7;">R$ 0,00</h4></div>
             <div class="simulator-result-card"><span>Próximos 60 Dias</span><h4 id="forecast-60d" style="color: #3b82f6;">R$ 0,00</h4></div>
             <div class="simulator-result-card"><span>Próximos 90 Dias</span><h4 id="forecast-90d" style="color: #10b981;">R$ 0,00</h4></div>
           </div>
+        </section>
+
+        <section class="panel-card" style="margin-bottom: 24px;">
+          <h2>💰 Projeção Patrimonial (12 meses)</h2>
+          <p class="subtitle" style="margin-bottom: 16px;">Estimativa baseada na média líquida dos últimos 3 meses.</p>
+          <div class="simulator-results-grid">
+            <div class="simulator-result-card"><span>Em 3 meses</span><h4 id="wealth-3m" style="color: #3b82f6;">R$ 0,00</h4></div>
+            <div class="simulator-result-card"><span>Em 6 meses</span><h4 id="wealth-6m" style="color: #a855f7;">R$ 0,00</h4></div>
+            <div class="simulator-result-card"><span>Em 12 meses</span><h4 id="wealth-12m" style="color: #10b981;">R$ 0,00</h4></div>
+          </div>
+          <canvas id="wealthChart" style="max-height: 260px;"></canvas>
         </section>
 
         <section class="budget-section" id="budget-card-container">
@@ -279,7 +438,6 @@
             <label for="leitor-nota" style="display:block; margin-bottom:5px; font-size: 14px; font-weight:600;">📷 Ler Fatura/Recibo (IA):</label>
             <input type="file" id="leitor-nota" accept="image/*" onchange="lerNotaFiscalViaIA(this.files[0])" style="font-size: 12px;">
           </div>
-
           <form id="form-transaction">
             <input type="hidden" id="trans-id">
             <div class="form-grid">
@@ -329,9 +487,10 @@
           <div class="table-header">
             <h2>Histórico de Operações</h2>
             <div class="export-actions">
-              <button class="btn-export" id="btn-export">📥 Exportar CSV</button>
-              <button class="btn-export btn-pdf" id="btn-print-pdf">📄 Gerar PDF Executivo</button>
-              <button class="btn-export" id="btn-export-excel" onclick="exportarExcel()" style="background: #10b981; color: white; border: none;">📊 Exportar Excel</button>
+              <button class="btn-export" id="btn-export">📥 CSV</button>
+              <button class="btn-export btn-pdf" id="btn-print-pdf">📄 PDF</button>
+              <button class="btn-export" id="btn-export-excel" onclick="exportarExcel()" style="background: #10b981; color: white; border: none;">📊 Excel</button>
+              <button class="btn-export" id="btn-export-html" onclick="exportHTMLReport()" style="background: #6366f1; color: white; border: none;">🌐 HTML</button>
             </div>
           </div>
           <div class="table-controls">
@@ -359,9 +518,25 @@
             <button id="btn-import-confirm" class="btn-add" style="padding: 10px 20px;">Confirmar Importação</button>
           </div>
 
+          <!-- BULK ACTIONS -->
+          <div id="bulk-actions-bar">
+            <strong style="color: var(--accent-purple); font-size: 13px;">✅ <span id="bulk-count">0</span> selecionada(s)</strong>
+            <select id="bulk-category" style="padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-main); font-size: 12px;">
+              <option value="">Alterar categoria para...</option>
+            </select>
+            <button class="btn-secondary" onclick="bulkApplyCategory()" style="padding: 6px 12px; font-size: 12px;">Aplicar</button>
+            <button class="btn-secondary" onclick="bulkDelete()" style="padding: 6px 12px; font-size: 12px; background: rgba(244,63,94,0.15); color: #f43f5e; border-color: #f43f5e;">🗑️ Excluir</button>
+            <button class="btn-secondary" onclick="clearBulkSelection()" style="padding: 6px 12px; font-size: 12px;">✕ Limpar</button>
+          </div>
+
           <div class="table-responsive">
             <table>
-              <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Ações</th></tr></thead>
+              <thead>
+                <tr>
+                  <th style="width: 32px;"><input type="checkbox" id="select-all-tx" onchange="toggleSelectAll(this)"></th>
+                  <th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Ações</th>
+                </tr>
+              </thead>
               <tbody id="table-body"></tbody>
             </table>
           </div>
