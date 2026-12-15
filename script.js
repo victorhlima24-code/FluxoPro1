@@ -22,6 +22,9 @@ let accounts = [];
 let goals = [];
 let investments = [];
 let shares = [];
+let cards = [];
+let subscriptions = [];
+let splitExpenses = [];
 let lastFilteredItems = [];
 let pendingMfaFactorId = null;
 
@@ -42,7 +45,7 @@ let lastAiInsightTime = 0;
 const AI_INSIGHT_INTERVAL_MS = 5 * 60 * 1000;
 let seriesInEditing = null;
 
-// --- HELPERS DE DATA LOCAL (corrige bug de fuso horário) ---
+// --- HELPERS DE DATA LOCAL ---
 function localDateISO(d = new Date()) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -56,7 +59,7 @@ function localMonthISO(d = new Date()) {
   return `${y}-${m}`;
 }
 
-// --- ESCAPE HTML SEGURO (inclui apóstrofo) ---
+// --- ESCAPE HTML SEGURO ---
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -496,7 +499,6 @@ function setupEventListeners() {
   document.getElementById('form-share-invite')?.addEventListener('submit', handleShareInvite);
   document.getElementById('form-mfa-verify')?.addEventListener('submit', handleMfaVerifyLogin);
 
-  // DEBOUNCE na pesquisa
   let searchTimeout = null;
   document.getElementById('search-input')?.addEventListener('input', () => {
     clearTimeout(searchTimeout);
@@ -535,6 +537,9 @@ function switchTab(sectionId, navId) {
   if (nav) nav.classList.add('active');
 
   if (sectionId === 'section-bills') loadBillsCloud();
+  if (sectionId === 'section-cards') loadCards();
+  if (sectionId === 'section-subscriptions') loadSubscriptions();
+  if (sectionId === 'section-split') loadSplitExpenses();
   if (sectionId === 'section-categories') renderCategories();
   if (sectionId === 'section-goals') { loadGoals(); renderPlanningSummary(); }
   if (sectionId === 'section-investments') loadInvestments();
@@ -559,15 +564,19 @@ async function startSystem() {
 
   await loadCategoriesCloud();
   await loadWallets();
+  await loadCards();
+  await loadSubscriptions();
+  await loadSplitExpenses();
   await processRecurringTransactions();
   await processRecurringBills();
   await loadTransactionsCloud();
   await loadBillsCloud();
   await loadGoals();
-  loadExchangeRates();
+  await loadExchangeRates();
 
   checkUpcomingBills();
   updateAiInsights(false);
+  renderMfaStatus();
 }
 
 async function handleRegister(e) {
@@ -669,6 +678,7 @@ async function handleUpdateProfile(e) {
   notify('Perfil atualizado com sucesso!', 'success');
 }
 
+// --- CATEGORIAS ---
 async function loadCategoriesCloud() {
   if (!currentUser) return;
 
@@ -709,19 +719,6 @@ function updateCategorySelects() {
   });
 
   if (currentValue) select.value = currentValue;
-
-  const importCat = document.getElementById('import-default-cat');
-  if (importCat) {
-    const currentImportVal = importCat.value;
-    importCat.innerHTML = '';
-    categories.forEach(c => {
-      const opt = document.createElement('option');
-      opt.value = c.name;
-      opt.innerText = c.name;
-      importCat.appendChild(opt);
-    });
-    if (currentImportVal) importCat.value = currentImportVal;
-  }
 }
 
 async function handleAddCategory(e) {
@@ -812,7 +809,7 @@ async function loadWallets() {
 }
 
 function updateAccountSelects() {
-  [document.getElementById('trans-account'), document.getElementById('bill-account'), document.getElementById('import-default-account')].forEach(select => {
+  [document.getElementById('trans-account'), document.getElementById('bill-account')].forEach(select => {
     if (!select) return;
     const currentValue = select.value;
     select.innerHTML = '<option value="">Sem conta específica</option>';
@@ -898,6 +895,274 @@ function renderWallets() {
   });
 }
 
+// --- CARTÕES DE CRÉDITO ---
+async function loadCards() {
+  if (!currentUser) return;
+  const { data, error } = await _supabase.from('cards').select('*').eq('user_id', currentUser.id).order('name');
+  if (error) return console.error('Erro ao carregar cartões:', error);
+  cards = data.map(c => ({
+    id: c.id,
+    name: c.name,
+    limit: parseFloat(c.limit_amount) || 0,
+    closeDay: c.close_day,
+    dueDay: c.due_day
+  }));
+  updateCardSelects();
+  renderCards();
+}
+
+function updateCardSelects() {
+  const select = document.getElementById('trans-card');
+  if (!select) return;
+  const currentValue = select.value;
+  select.innerHTML = '<option value="">Sem cartão</option>';
+  cards.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.innerText = c.name;
+    select.appendChild(opt);
+  });
+  if (currentValue) select.value = currentValue;
+}
+
+window.handleSaveCard = async function(e) {
+  e.preventDefault();
+  const name = document.getElementById('card-name').value.trim();
+  const limit = parseFloat(document.getElementById('card-limit').value);
+  const closeDay = parseInt(document.getElementById('card-close-day').value);
+  const dueDay = parseInt(document.getElementById('card-due-day').value);
+
+  if (!name) return notify('O nome do cartão é obrigatório.', 'error');
+  if (!limit || limit <= 0) return notify('O limite deve ser maior que zero.', 'error');
+  if (!closeDay || closeDay < 1 || closeDay > 31) return notify('Dia de fecho inválido.', 'error');
+  if (!dueDay || dueDay < 1 || dueDay > 31) return notify('Dia de vencimento inválido.', 'error');
+
+  const { error } = await _supabase.from('cards').insert([{
+    user_id: currentUser.id,
+    name,
+    limit_amount: limit,
+    close_day: closeDay,
+    due_day: dueDay
+  }]);
+
+  if (error) return notify('Erro ao guardar cartão: ' + error.message, 'error');
+  notify('Cartão adicionado!', 'success');
+  e.target.reset();
+  loadCards();
+};
+
+window.deleteCard = function(id) {
+  showModal('Excluir Cartão', 'Deseja remover este cartão?', async () => {
+    const { error } = await _supabase.from('cards').delete().eq('id', id);
+    if (error) return notify('Erro ao excluir: ' + error.message, 'error');
+    notify('Cartão removido!');
+    loadCards();
+  });
+};
+
+function renderCards() {
+  const container = document.getElementById('cards-list-container');
+  if (!container) return;
+  container.innerHTML = '';
+
+  if (cards.length === 0) {
+    container.innerHTML = '<p style="color: var(--text-muted);">Nenhum cartão cadastrado ainda.</p>';
+    return;
+  }
+
+  const currentMonthStr = localMonthISO();
+  cards.forEach(c => {
+    const spent = transactions
+      .filter(t => t.type === 'Despesa' && t.cardId === c.id && (t.date || '').startsWith(currentMonthStr))
+      .reduce((sum, t) => sum + t.val, 0);
+    const available = c.limit - spent;
+    const perc = c.limit > 0 ? Math.min(100, (spent / c.limit) * 100) : 0;
+
+    const card = document.createElement('div');
+    card.className = 'category-card';
+    card.innerHTML = `
+      <div class="category-card-header">
+        <h4>💳 ${escapeHtml(c.name)}</h4>
+        <button class="action-btn btn-del" onclick="deleteCard('${c.id}')">Excluir</button>
+      </div>
+      <div style="font-size: 13px; color: var(--text-muted);">
+        Limite: R$ ${c.limit.toFixed(2)} · Fecho: dia ${c.closeDay} · Vencimento: dia ${c.dueDay}
+      </div>
+      <div style="font-size: 20px; font-weight: 800; color: ${available >= 0 ? '#a855f7' : '#f43f5e'};">
+        Disponível: R$ ${available.toFixed(2)}
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width: ${perc}%; background: ${perc >= 90 ? '#f43f5e' : (perc >= 70 ? '#f59e0b' : '#a855f7')};"></div>
+      </div>
+      <span style="font-size: 12px; color: var(--text-muted);">Gasto este mês: R$ ${spent.toFixed(2)}</span>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// --- ASSINATURAS ---
+async function loadSubscriptions() {
+  if (!currentUser) return;
+  const { data, error } = await _supabase.from('subscriptions').select('*').eq('user_id', currentUser.id).order('name');
+  if (error) return console.error('Erro ao carregar assinaturas:', error);
+  subscriptions = data.map(s => ({
+    id: s.id,
+    name: s.name,
+    price: parseFloat(s.price) || 0,
+    chargeDay: s.charge_day,
+    category: s.category
+  }));
+  renderSubscriptions();
+}
+
+window.handleSaveSubscription = async function(e) {
+  e.preventDefault();
+  const name = document.getElementById('sub-name').value.trim();
+  const price = parseFloat(document.getElementById('sub-price').value);
+  const chargeDay = parseInt(document.getElementById('sub-charge-day').value);
+  const category = document.getElementById('sub-category').value;
+
+  if (!name) return notify('O nome do serviço é obrigatório.', 'error');
+  if (!price || price <= 0) return notify('O valor deve ser maior que zero.', 'error');
+  if (!chargeDay || chargeDay < 1 || chargeDay > 31) return notify('Dia de cobrança inválido.', 'error');
+
+  const { error } = await _supabase.from('subscriptions').insert([{
+    user_id: currentUser.id,
+    name,
+    price,
+    charge_day: chargeDay,
+    category
+  }]);
+
+  if (error) return notify('Erro ao guardar assinatura: ' + error.message, 'error');
+  notify('Assinatura registada!', 'success');
+  e.target.reset();
+  loadSubscriptions();
+};
+
+window.deleteSubscription = function(id) {
+  showModal('Excluir Assinatura', 'Deseja remover esta assinatura?', async () => {
+    const { error } = await _supabase.from('subscriptions').delete().eq('id', id);
+    if (error) return notify('Erro ao excluir: ' + error.message, 'error');
+    notify('Assinatura removida!');
+    loadSubscriptions();
+  });
+};
+
+function renderSubscriptions() {
+  const tbody = document.getElementById('subscriptions-table-body');
+  const totalEl = document.getElementById('val-total-subscriptions');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  let total = 0;
+  subscriptions.forEach(s => {
+    total += s.price;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.category || '')}</td>
+      <td>Dia ${s.chargeDay}</td>
+      <td>R$ ${s.price.toFixed(2)}</td>
+      <td><button class="action-btn btn-del" onclick="deleteSubscription('${s.id}')">Excluir</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  if (totalEl) totalEl.innerText = `R$ ${total.toFixed(2)}`;
+}
+
+// --- DIVISÃO DE GASTOS ---
+async function loadSplitExpenses() {
+  if (!currentUser) return;
+  const { data, error } = await _supabase.from('split_expenses').select('*').eq('user_id', currentUser.id);
+  if (error) return console.error('Erro ao carregar despesas partilhadas:', error);
+  splitExpenses = data.map(s => ({
+    id: s.id,
+    desc: s.description,
+    amount: parseFloat(s.amount) || 0,
+    payer: s.payer,
+    participants: (s.participants || '').split(',').map(p => p.trim()).filter(Boolean),
+    date: s.created_at
+  }));
+  renderSplitBalance();
+}
+
+window.handleSaveSplitExpense = async function(e) {
+  e.preventDefault();
+  const desc = document.getElementById('split-desc').value.trim();
+  const amount = parseFloat(document.getElementById('split-amount').value);
+  const payer = document.getElementById('split-payer').value.trim();
+  const participantsStr = document.getElementById('split-participants').value;
+
+  if (!desc) return notify('A descrição é obrigatória.', 'error');
+  if (!amount || amount <= 0) return notify('O valor deve ser maior que zero.', 'error');
+  if (!payer) return notify('Indique quem pagou.', 'error');
+
+  const participants = participantsStr.split(',').map(p => p.trim()).filter(Boolean);
+  if (participants.length < 2) return notify('Indique pelo menos 2 participantes.', 'error');
+  if (!participants.includes(payer)) return notify('Quem pagou deve estar na lista de participantes.', 'error');
+
+  const { error } = await _supabase.from('split_expenses').insert([{
+    user_id: currentUser.id,
+    description: desc,
+    amount,
+    payer,
+    participants: participants.join(',')
+  }]);
+
+  if (error) return notify('Erro ao guardar: ' + error.message, 'error');
+  notify('Despesa partilhada registada!', 'success');
+  e.target.reset();
+  loadSplitExpenses();
+};
+
+window.deleteSplitExpense = function(id) {
+  showModal('Excluir Despesa', 'Deseja remover esta despesa partilhada?', async () => {
+    const { error } = await _supabase.from('split_expenses').delete().eq('id', id);
+    if (error) return notify('Erro ao excluir: ' + error.message, 'error');
+    notify('Despesa removida!');
+    loadSplitExpenses();
+  });
+};
+
+function renderSplitBalance() {
+  const container = document.getElementById('split-balance-container');
+  if (!container) return;
+
+  if (splitExpenses.length === 0) {
+    container.innerHTML = 'Nenhuma despesa partilhada registada.';
+    return;
+  }
+
+  const balances = {};
+  splitExpenses.forEach(exp => {
+    const share = exp.amount / exp.participants.length;
+    exp.participants.forEach(p => {
+      if (p === exp.payer) {
+        balances[p] = (balances[p] || 0) + (exp.amount - share);
+      } else {
+        balances[p] = (balances[p] || 0) - share;
+      }
+    });
+  });
+
+  const lines = [];
+  Object.entries(balances).forEach(([person, balance]) => {
+    const color = balance >= 0 ? '#34d399' : '#f43f5e';
+    const text = balance >= 0
+      ? `${person} deve receber R$ ${balance.toFixed(2)}`
+      : `${person} deve pagar R$ ${Math.abs(balance).toFixed(2)}`;
+    lines.push(`<div class="summary-row"><span>${escapeHtml(person)}</span><strong style="color:${color};">${text}</strong></div>`);
+  });
+
+  container.innerHTML = lines.join('') + `
+    <div style="margin-top: 12px; font-size: 12px; color: var(--text-muted);">
+      Total de despesas partilhadas: ${splitExpenses.length}
+    </div>
+  `;
+}
+
 // --- METAS ---
 async function loadGoals() {
   if (!currentUser) return;
@@ -916,42 +1181,6 @@ async function loadGoals() {
 
   renderGoals();
   renderPlanningSummary();
-  updatePiggyBankGoalSelect();
-}
-
-function updatePiggyBankGoalSelect() {
-  const select = document.getElementById('roundup-goal-select');
-  if (!select) return;
-  const currentValue = select.value;
-  select.innerHTML = '<option value="">Escolha a meta...</option>';
-  goals.forEach(g => {
-    const opt = document.createElement('option');
-    opt.value = g.id;
-    opt.innerText = g.name;
-    select.appendChild(opt);
-  });
-  if (currentValue) select.value = currentValue;
-}
-
-function updatePiggyBankPreview() {
-  const checkbox = document.getElementById('trans-roundup');
-  const select = document.getElementById('roundup-goal-select');
-  const preview = document.getElementById('roundup-preview');
-  const val = parseFloat(document.getElementById('trans-val')?.value);
-  const type = document.getElementById('trans-type')?.value;
-  if (!checkbox || !select || !preview) return;
-
-  select.disabled = !checkbox.checked;
-
-  if (!checkbox.checked || !val || type !== 'Despesa') {
-    preview.innerText = checkbox.checked && type !== 'Despesa' ? 'Apenas funciona para despesas.' : '';
-    return;
-  }
-
-  const difference = Math.ceil(val) - val;
-  preview.innerText = difference > 0
-    ? `Irá guardar R$ ${difference.toFixed(2)} (arredondando para R$ ${Math.ceil(val).toFixed(2)})`
-    : 'O valor já é redondo — nada a guardar desta vez.';
 }
 
 async function handleSaveGoal(e) {
@@ -1219,14 +1448,11 @@ function renderGoals() {
   renderPlanningSummary();
 }
 
-// --- RECORRÊNCIAS ---
+// --- RECORRÊNCIAS (gera todos os meses em falta) ---
 async function processRecurringTransactions() {
   if (!currentUser) return;
 
   const today = new Date();
-  const currentYear = today.getFullYear();
-  const currentMonth = today.getMonth();
-
   const { data, error } = await _supabase
     .from('transactions')
     .select('*')
@@ -1244,38 +1470,39 @@ async function processRecurringTransactions() {
   const newTransactions = [];
 
   Object.values(groups).forEach(list => {
-    list.sort((a, b) => new Date(b.date) - new Date(a.date));
-    const mostRecent = list[0];
-    const mostRecentDate = new Date(mostRecent.date + 'T00:00:00');
+    list.sort((a, b) => new Date(a.date) - new Date(b.date));
+    const oldest = list[0];
+    const oldestDate = new Date(oldest.date + 'T00:00:00');
+    const existingMonths = new Set(list.map(i => (i.date || '').slice(0, 7)));
 
-    const alreadyExistsInCurrentMonth = list.some(item => {
-      const d = new Date(item.date + 'T00:00:00');
-      return d.getFullYear() === currentYear && d.getMonth() === currentMonth;
-    });
+    let cursor = new Date(oldestDate.getFullYear(), oldestDate.getMonth() + 1, 1);
+    const currentMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
 
-    const beforeCurrentMonth = mostRecentDate < new Date(currentYear, currentMonth, 1);
+    while (cursor <= currentMonthStart) {
+      const monthKey = localMonthISO(cursor);
+      if (!existingMonths.has(monthKey)) {
+        const day = oldestDate.getDate();
+        const lastDay = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+        const newDate = new Date(cursor.getFullYear(), cursor.getMonth(), Math.min(day, lastDay));
 
-    if (!alreadyExistsInCurrentMonth && beforeCurrentMonth) {
-      const day = mostRecentDate.getDate();
-      const lastDayOfMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-      const newDate = new Date(currentYear, currentMonth, Math.min(day, lastDayOfMonth));
-
-      newTransactions.push({
-        user_id: currentUser.id,
-        description: mostRecent.description,
-        amount: mostRecent.amount,
-        type: mostRecent.type,
-        category: mostRecent.category,
-        date: localDateISO(newDate),
-        is_recurring: true,
-        account_id: mostRecent.account_id || null
-      });
+        newTransactions.push({
+          user_id: currentUser.id,
+          description: oldest.description,
+          amount: oldest.amount,
+          type: oldest.type,
+          category: oldest.category,
+          date: localDateISO(newDate),
+          is_recurring: true,
+          account_id: oldest.account_id || null
+        });
+      }
+      cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
     }
   });
 
   if (newTransactions.length > 0) {
     const { error: insertError } = await _supabase.from('transactions').insert(newTransactions);
-    if (!insertError) notify(`🔄 ${newTransactions.length} lançamento(s) recorrente(s) gerado(s) para este mês!`);
+    if (!insertError) notify(`🔄 ${newTransactions.length} lançamento(s) recorrente(s) gerado(s) em falta.`);
   }
 }
 
@@ -1283,9 +1510,6 @@ async function processRecurringBills() {
   if (!currentUser) return;
 
   const today = new Date();
-  const currentYear = today.getFullYear();
-  const currentMonth = today.getMonth();
-
   const { data, error } = await _supabase
     .from('bills')
     .select('*')
@@ -1294,26 +1518,41 @@ async function processRecurringBills() {
 
   if (error || !data) return;
 
+  const groups = {};
+  data.forEach(item => {
+    const key = `${item.description}|${Number(item.amount).toFixed(2)}`;
+    (groups[key] = groups[key] || []).push(item);
+  });
+
   const newBills = [];
 
-  data.forEach(item => {
-    const dueDate = new Date(item.due_date + 'T00:00:00');
-    const alreadyExistsInCurrentMonth = dueDate.getFullYear() === currentYear && dueDate.getMonth() === currentMonth;
+  Object.values(groups).forEach(list => {
+    list.sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
+    const oldest = list[0];
+    const oldestDate = new Date(oldest.due_date + 'T00:00:00');
+    const existingMonths = new Set(list.map(i => (i.due_date || '').slice(0, 7)));
 
-    if (!alreadyExistsInCurrentMonth && dueDate < new Date(currentYear, currentMonth, 1)) {
-      const day = dueDate.getDate();
-      const lastDayOfMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-      const newDate = new Date(currentYear, currentMonth, Math.min(day, lastDayOfMonth));
+    let cursor = new Date(oldestDate.getFullYear(), oldestDate.getMonth() + 1, 1);
+    const currentMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
 
-      newBills.push({
-        user_id: currentUser.id,
-        description: item.description,
-        amount: item.amount,
-        due_date: localDateISO(newDate),
-        status: 'Pendente',
-        account_id: item.account_id || null,
-        is_recurring: true
-      });
+    while (cursor <= currentMonthStart) {
+      const monthKey = localMonthISO(cursor);
+      if (!existingMonths.has(monthKey)) {
+        const day = oldestDate.getDate();
+        const lastDay = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+        const newDate = new Date(cursor.getFullYear(), cursor.getMonth(), Math.min(day, lastDay));
+
+        newBills.push({
+          user_id: currentUser.id,
+          description: oldest.description,
+          amount: oldest.amount,
+          due_date: localDateISO(newDate),
+          status: 'Pendente',
+          account_id: oldest.account_id || null,
+          is_recurring: true
+        });
+      }
+      cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
     }
   });
 
@@ -1515,6 +1754,7 @@ async function loadTransactionsCloud() {
     tags: item.tags || '',
     isRecurring: !!item.is_recurring,
     accountId: item.account_id,
+    cardId: item.card_id || null,
     currency: item.currency || 'BRL',
     receiptUrl: item.receipt_url || null
   }));
@@ -1534,6 +1774,7 @@ async function handleSaveTransaction(e) {
   const tags = normalizeTags(document.getElementById('trans-tags').value);
   const isRecurring = document.getElementById('trans-recurring').checked;
   const accountId = document.getElementById('trans-account').value || null;
+  const cardId = document.getElementById('trans-card')?.value || null;
   const currency = document.getElementById('moeda').value || 'BRL';
 
   if (!desc) return notify('A descrição é obrigatória.', 'error');
@@ -1550,6 +1791,7 @@ async function handleSaveTransaction(e) {
     tags,
     is_recurring: isRecurring,
     account_id: accountId,
+    card_id: cardId,
     currency
   };
 
@@ -1581,21 +1823,6 @@ async function handleSaveTransaction(e) {
     notify('Lançamento salvo!', 'success');
   }
 
-  // Roundup (Piggy Bank) — só se os elementos existirem
-  const roundupChecked = document.getElementById('trans-roundup')?.checked;
-  const roundupGoalId = document.getElementById('roundup-goal-select')?.value;
-  if (!id && roundupChecked && roundupGoalId && type === 'Despesa') {
-    const difference = parseFloat((Math.ceil(val) - val).toFixed(2));
-    if (difference > 0) {
-      const goal = goals.find(g => g.id === roundupGoalId);
-      if (goal) {
-        const newSaved = parseFloat((goal.saved + difference).toFixed(2));
-        const { error: goalError } = await _supabase.from('goals').update({ saved: newSaved }).eq('id', roundupGoalId);
-        if (!goalError) notify(`🐷 R$ ${difference.toFixed(2)} guardados na meta "${goal.name}"!`);
-      }
-    }
-  }
-
   document.getElementById('trans-id').value = '';
   e.target.reset();
   document.getElementById('trans-date').valueAsDate = new Date();
@@ -1604,14 +1831,9 @@ async function handleSaveTransaction(e) {
   const comp = document.getElementById('comprovante');
   if (comp) comp.value = '';
 
-  const roundupSelect = document.getElementById('roundup-goal-select');
-  if (roundupSelect) roundupSelect.disabled = true;
-  const roundupPreview = document.getElementById('roundup-preview');
-  if (roundupPreview) roundupPreview.innerText = '';
-
   await loadTransactionsCloud();
-  if (!id && roundupChecked) await loadGoals();
   loadWallets();
+  loadCards();
 }
 
 window.editTransaction = function(id) {
@@ -1627,6 +1849,7 @@ window.editTransaction = function(id) {
   document.getElementById('trans-tags').value = t.tags;
   document.getElementById('trans-recurring').checked = t.isRecurring;
   if (document.getElementById('trans-account')) document.getElementById('trans-account').value = t.accountId || '';
+  if (document.getElementById('trans-card')) document.getElementById('trans-card').value = t.cardId || '';
   if (document.getElementById('moeda')) document.getElementById('moeda').value = t.currency || 'BRL';
 
   document.getElementById('form-title').innerText = 'Editar Lançamento';
@@ -1642,6 +1865,7 @@ window.deleteTransaction = function(id) {
     transactions.splice(idx, 1);
     renderData();
     loadWallets();
+    loadCards();
 
     const timeoutId = setTimeout(async () => {
       delete pendingExclusions[id];
@@ -1664,12 +1888,13 @@ window.deleteTransaction = function(id) {
       transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
       renderData();
       loadWallets();
+      loadCards();
       notify('Exclusão anulada!');
     });
   });
 };
 
-// --- PROJEÇÃO DE FLUXO DE CAIXA ---
+// --- PROJEÇÃO DE FLUXO DE CAIXA (com recorrentes futuras) ---
 function renderCashFlowForecast() {
   const f30 = document.getElementById('forecast-30d');
   const f60 = document.getElementById('forecast-60d');
@@ -1682,18 +1907,42 @@ function renderCashFlowForecast() {
   }, 0);
 
   const today = new Date();
+  const todayISO = localDateISO(today);
 
   function calcForecast(days) {
-    const targetDate = new Date();
+    const targetDate = new Date(today);
     targetDate.setDate(today.getDate() + days);
+    const targetISO = localDateISO(targetDate);
 
-    let pendingBillsTotal = 0;
+    let total = currentBalance;
+
     bills.filter(b => b.status === 'Pendente').forEach(b => {
-      const d = new Date(b.dueDate + 'T00:00:00');
-      if (d <= targetDate) pendingBillsTotal += b.val;
+      if (b.dueDate >= todayISO && b.dueDate <= targetISO) {
+        total -= b.val;
+      }
     });
 
-    return currentBalance - pendingBillsTotal;
+    const recurring = transactions.filter(t => t.isRecurring);
+    const seen = new Set();
+    recurring.forEach(t => {
+      const d = new Date(t.date + 'T00:00:00');
+      const day = d.getDate();
+
+      let next = new Date(today.getFullYear(), today.getMonth(), day);
+      if (next <= today) next = new Date(today.getFullYear(), today.getMonth() + 1, day);
+
+      while (next <= targetDate) {
+        const key = `${t.desc}|${localDateISO(next)}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          const v = t.currency && t.currency !== 'BRL' ? convertToBRL(t.val, t.currency) : t.val;
+          total += (t.type === 'Receita' ? v : -v);
+        }
+        next = new Date(next.getFullYear(), next.getMonth() + 1, day);
+      }
+    });
+
+    return total;
   }
 
   const bal30 = calcForecast(30);
@@ -1762,9 +2011,10 @@ function renderData() {
 
   updateBudget(totalDesp);
   updateTable(filtered);
-  updateCharts(filtered, totalRec); // ✅ passa totalRec
+  updateCharts(filtered, totalRec);
   renderCategories();
   renderWallets();
+  renderCards();
 }
 
 function updateBudget(totalExpenses) {
@@ -1826,10 +2076,7 @@ function updateTable(list) {
 }
 
 function updateCharts(filtered, totalRec) {
-  if (typeof Chart === 'undefined') {
-    console.warn('Chart.js não carregado — gráficos ignorados.');
-    return;
-  }
+  if (typeof Chart === 'undefined') return;
 
   const barCtx = document.getElementById('barChart')?.getContext('2d');
   const doughCtx = document.getElementById('doughnutChart')?.getContext('2d');
@@ -2219,7 +2466,9 @@ function renderRebalanceChart() {
 async function handleShareInvite(e) {
   e.preventDefault();
   const email = document.getElementById('share-email').value.trim();
-  if (!email) return notify('O e-mail é obrigatório.', 'error');
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return notify('E-mail inválido.', 'error');
+  }
 
   const { error } = await _supabase.from('shared_accounts').insert([{ owner_id: currentUser.id, shared_with_email: email }]);
   if (error) return notify('Erro ao enviar convite: ' + error.message, 'error');
@@ -2241,7 +2490,7 @@ async function loadShares() {
     : '<p style="font-size: 14px; color: var(--text-muted);">Nenhum compartilhamento ativo.</p>';
 }
 
-// --- OPEN FINANCE (PLUGGY) ---
+// --- OPEN FINANCE ---
 window.sincronizarContaBancaria = async function() {
   const btn = document.getElementById('btn-open-finance');
   if (typeof PluggyConnect === 'undefined') {
@@ -2319,7 +2568,7 @@ async function importViaPluggy(itemId) {
   }
 }
 
-// --- OCR NOTA FISCAL ---
+// --- OCR ---
 window.lerNotaFiscalViaIA = async function(file) {
   if (!file) return;
   const statusOcr = document.getElementById('status-ocr');
@@ -2435,62 +2684,6 @@ function exportPDF() {
 
   doc.save('extrato_fluxopro_executivo.pdf');
   notify('PDF executivo gerado com sucesso!', 'success');
-}
-
-// --- IMPORTAÇÃO CSV ---
-async function handleImportFile() {
-  if (!currentUser) return notify('Sessão inválida. Faça login novamente.', 'error');
-
-  const fileInput = document.getElementById('import-file-input');
-  const accountId = document.getElementById('import-default-account')?.value || null;
-  const defaultCat = document.getElementById('import-default-cat')?.value || 'Geral';
-
-  if (!fileInput?.files?.length) {
-    return notify('Selecione um ficheiro CSV ou OFX.', 'error');
-  }
-
-  const file = fileInput.files[0];
-  Papa.parse(file, {
-    header: false,
-    skipEmptyLines: true,
-    complete: async function(results) {
-      const news = [];
-      let startIdx = 0;
-
-      const firstRow = results.data[0];
-      if (firstRow && isNaN(parseFloat(String(firstRow[2] || '').replace(',', '.')))) {
-        startIdx = 1;
-      }
-
-      for (let i = startIdx; i < results.data.length; i++) {
-        const row = results.data[i];
-        if (row.length >= 3 && row[0] && row[1] && row[2]) {
-          const val = parseFloat(String(row[2]).replace(',', '.'));
-          if (!isNaN(val) && val !== 0) {
-            news.push({
-              user_id: currentUser.id,
-              description: String(row[1]).trim(),
-              amount: Math.abs(val),
-              type: val < 0 ? 'Despesa' : 'Receita',
-              category: defaultCat,
-              date: String(row[0]).trim(),
-              account_id: accountId
-            });
-          }
-        }
-      }
-
-      if (news.length > 0) {
-        const { error } = await _supabase.from('transactions').insert(news);
-        if (error) return notify('Erro ao importar: ' + error.message, 'error');
-        notify(`${news.length} transações importadas com sucesso!`, 'success');
-        loadTransactionsCloud();
-        loadWallets();
-      } else {
-        notify('Formato do ficheiro não reconhecido ou vazio.', 'error');
-      }
-    }
-  });
 }
 
 // --- MFA / 2FA ---
