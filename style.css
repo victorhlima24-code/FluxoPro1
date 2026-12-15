@@ -75,7 +75,6 @@ html, body {
   font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,0.2);
   word-break: break-word;
 }
-
 .toast-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
 .toast-undo-btn {
   background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); color: white;
@@ -161,9 +160,9 @@ html, body {
 .header-bar h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; color: var(--text-main); }
 .subtitle { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
 
-.month-filter-box { display: flex; align-items: center; gap: 12px; background: var(--bg-card); padding: 10px 18px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); backdrop-filter: blur(12px); flex-wrap: wrap; }
+.month-filter-box { display: flex; align-items: center; gap: 10px; background: var(--bg-card); padding: 10px 18px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); backdrop-filter: blur(12px); flex-wrap: wrap; }
 .month-input { border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 10px; background: var(--bg-primary); color: var(--text-main); font-weight: 600; outline: none; }
-.btn-secondary { background: rgba(168, 85, 247, 0.1); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 16px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 12px; }
+.btn-secondary { background: rgba(168, 85, 247, 0.1); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 12px; }
 .btn-secondary:hover { background: rgba(168, 85, 247, 0.25); border-color: var(--accent-purple); }
 
 .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 36px; }
@@ -221,8 +220,13 @@ html, body {
 .table-controls { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
 .table-controls input, .table-controls select { padding: 10px 16px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-primary); color: var(--text-main); font-size: 13px; outline: none; flex: 1 1 160px; }
 
+.date-range-filter { display: flex; align-items: center; gap: 6px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 10px; padding: 4px 8px; flex: 1 1 260px; }
+.date-range-filter input[type="date"] { background: transparent; border: none; color: var(--text-main); font-size: 12px; padding: 6px 4px; outline: none; flex: 1; }
+.date-range-filter span { color: var(--text-muted); font-weight: 700; font-size: 12px; }
+.date-range-filter button { padding: 4px 8px; font-size: 11px; }
+
 .export-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn-export { background: rgba(168, 85, 247, 0.2); color: var(--text-main); border: 1px solid var(--border-color); padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; }
+.btn-export { background: rgba(168, 85, 247, 0.2); color: var(--text-main); border: 1px solid var(--border-color); padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; white-space: nowrap; }
 .btn-export:hover { background: var(--accent-purple); color: white; }
 .btn-pdf { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; border: none; }
 
@@ -243,7 +247,6 @@ tr:hover td { background: rgba(168, 85, 247, 0.03); }
   .panel-card { border: none; box-shadow: none; }
 }
 
-/* ===== RESPONSIVO ===== */
 @media (max-width: 900px) {
   .app-container { flex-direction: column; }
   .sidebar { width: 100%; padding: 12px 16px; border-right: none; border-bottom: 1px solid var(--border-color); }
@@ -272,6 +275,9 @@ tr:hover td { background: rgba(168, 85, 247, 0.03); }
 }
 
 .tag-chip { display: inline-block; background: rgba(168, 85, 247, 0.15); color: var(--accent-purple); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-right: 4px; }
+.tag-chip-click { display: inline-block; background: rgba(168, 85, 247, 0.15); color: var(--accent-purple); padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; margin-right: 4px; cursor: pointer; transition: all 0.15s ease; }
+.tag-chip-click:hover { background: var(--accent-purple); color: #fff; transform: scale(1.05); }
+
 .badge { padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; display: inline-block; }
 .badge-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
 .badge-paid { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
@@ -310,27 +316,28 @@ tr:hover td { background: rgba(168, 85, 247, 0.03); }
 
 #receipt-modal .modal-card h3 { margin-bottom: 0; }
 
-body.stealth-mode .card .value,
-body.stealth-mode #val-receita,
-body.stealth-mode #val-despesa,
-body.stealth-mode #val-saldo,
-body.stealth-mode #val-investido,
-body.stealth-mode #val-atual-investimentos,
-body.stealth-mode #val-rentabilidade,
-body.stealth-mode #val-total-subscriptions,
-body.stealth-mode #forecast-30d,
-body.stealth-mode #forecast-60d,
-body.stealth-mode #forecast-90d,
-body.stealth-mode #sim-res-total,
-body.stealth-mode #sim-res-invested,
-body.stealth-mode #sim-res-interest,
-body.stealth-mode td:nth-child(5) {
-  filter: blur(8px);
-  user-select: none;
-  transition: filter 0.2s ease;
-  cursor: pointer;
-}
-body.stealth-mode .card .value:hover,
-body.stealth-mode td:nth-child(5):hover {
-  filter: blur(2px);
-}
+/* Paleta de comandos */
+#cmd-results .cmd-item { padding: 10px 14px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: var(--text-main); font-size: 14px; font-weight: 600; transition: background 0.12s ease; }
+#cmd-results .cmd-item:hover, #cmd-results .cmd-item.selected { background: rgba(168, 85, 247, 0.18); }
+#cmd-results .cmd-item .cmd-icon { font-size: 16px; opacity: 0.85; width: 22px; text-align: center; }
+#cmd-results .cmd-item .cmd-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-left: auto; }
+#cmd-results .cmd-empty { padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+/* Modo compacto */
+body.compact-mode td, body.compact-mode th { padding: 8px 10px; font-size: 12px; }
+body.compact-mode .category-card, body.compact-mode .panel-card { padding: 16px; }
+
+/* Acessibilidade */
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+
+/* Banner offline */
+@keyframes pulseOffline { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+#offline-banner { animation: pulseOffline 2s infinite; }
+
+/* Import defaults */
+#import-defaults { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; padding: 14px; background: rgba(59, 130, 246, 0.08); border: 1px dashed rgba(59, 130, 246, 0.4); border-radius: 12px; margin-bottom: 20px; }
+@media (max-width: 650px) { #import-defaults { grid-template-columns: 1fr; } }
+
+/* Modo privacidade */
+body.stealth-mode .card .value, body.stealth-mode #val-receita, body.stealth-mode #val-despesa, body.stealth-mode #val-saldo, body.stealth-mode #val-investido, body.stealth-mode #val-atual-investimentos, body.stealth-mode #val-rentabilidade, body.stealth-mode #forecast-30d, body.stealth-mode #forecast-60d, body.stealth-mode #forecast-90d, body.stealth-mode #sim-res-total, body.stealth-mode #sim-res-invested, body.stealth-mode #sim-res-interest, body.stealth-mode td:nth-child(5) { filter: blur(8px); user-select: none; transition: filter 0.2s ease; cursor: pointer; }
+body.stealth-mode .card .value:hover, body.stealth-mode td:nth-child(5):hover { filter: blur(2px); }
