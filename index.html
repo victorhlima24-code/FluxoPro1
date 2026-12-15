@@ -25,6 +25,11 @@
 
   <div id="toast-container"></div>
 
+  <!-- BANNER OFFLINE -->
+  <div id="offline-banner" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #f59e0b; color: #1a1a1a; text-align: center; padding: 8px; font-weight: 700; font-size: 13px; z-index: 99998;">
+    ⚠️ Sem ligação à internet — a mostrar dados em cache
+  </div>
+
   <!-- MODAL DE CONFIRMAÇÃO -->
   <div id="custom-modal" class="modal-overlay" style="display: none;">
     <div class="modal-card">
@@ -60,6 +65,19 @@
       <div class="modal-actions">
         <button type="button" id="series-btn-cancel" class="btn-secondary">Cancelar</button>
         <button type="button" id="series-btn-confirm" class="btn-del-confirm" style="background: #f59e0b;">Aplicar à Série</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PALETA DE COMANDOS (Ctrl+K) -->
+  <div id="command-palette" class="modal-overlay" style="display: none; z-index: 200000; align-items: flex-start; padding-top: 80px;">
+    <div class="modal-card" style="max-width: 620px; width: 90%; padding: 0; text-align: left; overflow: hidden;">
+      <div style="padding: 16px; border-bottom: 1px solid var(--border-color);">
+        <input type="text" id="cmd-input" placeholder="Pesquisar secções, lançamentos, ações..." style="width: 100%; padding: 12px 14px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-main); font-size: 15px; outline: none;">
+      </div>
+      <div id="cmd-results" style="max-height: 420px; overflow-y: auto; padding: 8px;"></div>
+      <div style="padding: 10px 16px; border-top: 1px solid var(--border-color); font-size: 11px; color: var(--text-muted); text-align: center;">
+        ↑↓ navegar · Enter selecionar · Esc fechar
       </div>
     </div>
   </div>
@@ -102,22 +120,12 @@
       <h2>Aceda à sua Conta</h2>
       <p>Gestão financeira segura e inteligente</p>
       <form id="form-login">
-        <div class="input-group">
-          <label>E-mail Corporativo ou Pessoal</label>
-          <input type="email" id="login-email" required placeholder="seu@email.com">
-        </div>
-        <div class="input-group">
-          <label>Palavra-passe</label>
-          <input type="password" id="login-password" required placeholder="••••••••">
-        </div>
-        <div class="forgot-password-link">
-          <a href="#" id="go-to-forgot">Esqueci-me da palavra-passe</a>
-        </div>
+        <div class="input-group"><label>E-mail Corporativo ou Pessoal</label><input type="email" id="login-email" required placeholder="seu@email.com"></div>
+        <div class="input-group"><label>Palavra-passe</label><input type="password" id="login-password" required placeholder="••••••••"></div>
+        <div class="forgot-password-link"><a href="#" id="go-to-forgot">Esqueci-me da palavra-passe</a></div>
         <button type="submit" class="btn-primary">Entrar na Plataforma</button>
       </form>
-
       <div class="divider"><span>ou continue com</span></div>
-
       <button type="button" id="btn-google-login" class="btn-google">
         <svg width="18" height="18" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -127,7 +135,6 @@
         </svg>
         Entrar com o Google
       </button>
-
       <div class="switch-auth">Primeira vez por cá? <a href="#" id="go-to-register">Criar conta segura</a></div>
     </div>
 
@@ -193,9 +200,6 @@
         <nav class="sidebar-nav">
           <a href="#" class="nav-item active" id="nav-dash">Painel</a>
           <a href="#" class="nav-item" id="nav-bills">Contas a Pagar</a>
-          <a href="#" class="nav-item" id="nav-cards">Cartões de Crédito</a>
-          <a href="#" class="nav-item" id="nav-subscriptions">Assinaturas (SaaS)</a>
-          <a href="#" class="nav-item" id="nav-split">Divisão de Gastos</a>
           <a href="#" class="nav-item" id="nav-categories">Categorias</a>
           <a href="#" class="nav-item" id="nav-goals">Planeamento</a>
           <a href="#" class="nav-item" id="nav-investments">Investimentos</a>
@@ -218,12 +222,15 @@
         <header class="header-bar">
           <div>
             <h1>Painel Financeiro</h1>
-            <p class="subtitle">Bem-vindo(a), <strong id="user-display-name">Utilizador</strong> <small style="opacity: 0.6;">(Dica: Pressione <code>N</code> p/ novo lançamento, <code>Ctrl+K</code> p/ pesquisar)</small></p>
+            <p class="subtitle">Bem-vindo(a), <strong id="user-display-name">Utilizador</strong> <small style="opacity: 0.6;">(Dica: Pressione <code>N</code> p/ novo lançamento, <code>Ctrl+K</code> p/ pesquisa global)</small></p>
           </div>
           <div class="month-filter-box">
-            <button onclick="requestPushNotificationPermission()" class="btn-secondary" id="btn-push-notify" title="Ativar Notificações">🔔 Notificações Push</button>
+            <button onclick="openCommandPalette()" class="btn-secondary" title="Pesquisa Global (Ctrl+K)">🔎 Pesquisa Global</button>
+            <button onclick="requestPushNotificationPermission()" class="btn-secondary" id="btn-push-notify" title="Ativar Notificações">🔔 Notificações</button>
             <button onclick="toggleStealthMode()" class="btn-secondary" id="btn-stealth" title="Ocultar/Mostrar Valores">👁️ Modo Privado</button>
-            <button onclick="sincronizarContaBancaria()" class="btn-primary" style="background: #a855f7; font-size: 0.85rem; padding: 8px 12px;" id="btn-open-finance">🏦 Ligar Banco (Open Finance)</button>
+            <button onclick="toggleCompactMode()" class="btn-secondary" id="btn-compact" title="Modo Compacto">📏 Compacto</button>
+            <button onclick="sincronizarContaBancaria()" class="btn-primary" style="background: #a855f7; font-size: 0.85rem; padding: 8px 12px;" id="btn-open-finance">🏦 Open Finance</button>
+
             <label for="month-picker">📅 Mês:</label>
             <input type="month" id="month-picker" class="month-input">
             <label for="dash-account-filter">💼 Conta:</label>
@@ -289,7 +296,6 @@
               </select>
               <select id="trans-cat"></select>
               <select id="trans-account"></select>
-              <select id="trans-card"></select>
               <input type="date" id="trans-date" required>
               <input type="text" id="trans-tags" placeholder="Etiquetas (ex: trabalho, urgente)">
               <div class="input-group" style="grid-column: span 2;">
@@ -309,6 +315,16 @@
           <div class="panel-card"><h2>Análise por Categoria</h2><canvas id="doughnutChart"></canvas></div>
         </section>
 
+        <section class="charts-grid">
+          <div class="panel-card"><h2>📊 Comparação Mês Anterior vs Atual</h2><canvas id="compareChart"></canvas></div>
+          <div class="panel-card"><h2>📈 Evolução de Gastos (12 meses)</h2><canvas id="annualChart"></canvas></div>
+        </section>
+
+        <section class="panel-card">
+          <h2>📅 Gastos por Dia da Semana</h2>
+          <canvas id="graficoSemanal"></canvas>
+        </section>
+
         <section class="panel-card">
           <div class="table-header">
             <h2>Histórico de Operações</h2>
@@ -325,94 +341,30 @@
               <option value="Receita">Apenas Entradas</option>
               <option value="Despesa">Apenas Saídas</option>
             </select>
+            <div class="date-range-filter">
+              <input type="date" id="filter-date-start" title="Data Início">
+              <span>→</span>
+              <input type="date" id="filter-date-end" title="Data Fim">
+              <button id="btn-clear-dates" class="btn-secondary" title="Limpar datas">✕</button>
+            </div>
+            <button class="btn-export" id="btn-import-file" style="background: #3b82f6; color: white; border: none;">📤 Importar CSV/OFX</button>
+            <button class="btn-export" id="btn-backup-export" style="background: #10b981; color: white; border: none;">💾 Backup JSON</button>
+            <button class="btn-export" id="btn-backup-import" style="background: #f59e0b; color: white; border: none;">📂 Restaurar</button>
           </div>
+          <input type="file" id="import-file-input" accept=".csv,.ofx" style="display: none;">
+          <input type="file" id="backup-file-input" accept=".json" style="display: none;">
+          <div id="import-defaults" style="display: none; margin-bottom: 16px; gap: 12px;" class="form-grid">
+            <select id="import-default-cat" title="Categoria padrão"></select>
+            <select id="import-default-account" title="Conta padrão"></select>
+            <button id="btn-import-confirm" class="btn-add" style="padding: 10px 20px;">Confirmar Importação</button>
+          </div>
+
           <div class="table-responsive">
             <table>
               <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Ações</th></tr></thead>
               <tbody id="table-body"></tbody>
             </table>
           </div>
-        </section>
-      </div>
-
-      <!-- CARTÕES DE CRÉDITO -->
-      <div id="section-cards" class="page-section" style="display: none;">
-        <header class="header-bar">
-          <div><h1>💳 Gestão de Cartões de Crédito</h1><p class="subtitle">Controle de faturas, limite disponível e datas de vencimento</p></div>
-        </header>
-        <section class="panel-card">
-          <h2>Adicionar Novo Cartão</h2>
-          <form id="form-add-card" onsubmit="handleSaveCard(event)">
-            <div class="form-grid">
-              <input type="text" id="card-name" placeholder="Nome do Cartão (ex: Nubank, Visa Black)" required>
-              <input type="number" step="0.01" id="card-limit" placeholder="Limite Total (R$)" required min="0.01">
-              <input type="number" id="card-close-day" placeholder="Dia de Fecho (1-31)" min="1" max="31" required>
-              <input type="number" id="card-due-day" placeholder="Dia de Vencimento (1-31)" min="1" max="31" required>
-            </div>
-            <button type="submit" class="btn-add">Adicionar Cartão</button>
-          </form>
-        </section>
-        <section class="panel-card">
-          <h2>Os Seus Cartões e Faturas</h2>
-          <div id="cards-list-container" class="cards-grid"></div>
-        </section>
-      </div>
-
-      <!-- ASSINATURAS -->
-      <div id="section-subscriptions" class="page-section" style="display: none;">
-        <header class="header-bar">
-          <div><h1>📦 Gestão de Assinaturas & Contratos</h1><p class="subtitle">Monitorize gastos mensais fixos com serviços de streaming e licenças</p></div>
-        </header>
-        <section class="cards-grid">
-          <div class="card"><h3>Custo Total Mensal de Assinaturas</h3><div class="value" id="val-total-subscriptions" style="color: #a855f7;">R$ 0,00</div></div>
-        </section>
-        <section class="panel-card">
-          <h2>Nova Assinatura</h2>
-          <form id="form-subscription" onsubmit="handleSaveSubscription(event)">
-            <div class="form-grid">
-              <input type="text" id="sub-name" placeholder="Serviço (ex: Netflix, Spotify, Adobe)" required>
-              <input type="number" step="0.01" id="sub-price" placeholder="Valor Mensal (R$)" required min="0.01">
-              <input type="number" id="sub-charge-day" placeholder="Dia do Mês da Cobrança (1-31)" min="1" max="31" required>
-              <select id="sub-category">
-                <option value="Lazer">Lazer / Entretenimento</option>
-                <option value="Trabalho">Trabalho / Software</option>
-                <option value="Utilitários">Utilitários / Casa</option>
-              </select>
-            </div>
-            <button type="submit" class="btn-add">Registar Assinatura</button>
-          </form>
-        </section>
-        <section class="panel-card">
-          <h2>Assinaturas Ativas</h2>
-          <div class="table-responsive">
-            <table>
-              <thead><tr><th>Serviço</th><th>Categoria</th><th>Dia de Cobrança</th><th>Valor Mensal</th><th>Ações</th></tr></thead>
-              <tbody id="subscriptions-table-body"></tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-
-      <!-- DIVISÃO DE GASTOS -->
-      <div id="section-split" class="page-section" style="display: none;">
-        <header class="header-bar">
-          <div><h1>🤝 Divisão de Gastos & Grupos</h1><p class="subtitle">Divida despesas de viagens, casa ou eventos com amigos e parceiros</p></div>
-        </header>
-        <section class="panel-card">
-          <h2>Adicionar Despesa Partilhada</h2>
-          <form id="form-split-expense" onsubmit="handleSaveSplitExpense(event)">
-            <div class="form-grid">
-              <input type="text" id="split-desc" placeholder="Descrição (ex: Jantar de Grupo)" required>
-              <input type="number" step="0.01" id="split-amount" placeholder="Valor Total (R$)" required min="0.01">
-              <input type="text" id="split-payer" placeholder="Quem pagou? (ex: Eu, Maria)" required>
-              <input type="text" id="split-participants" placeholder="Participantes separados por vírgula (ex: Eu, Maria, João)" required>
-            </div>
-            <button type="submit" class="btn-add">Calcular e Registar Divisão</button>
-          </form>
-        </section>
-        <section class="panel-card">
-          <h2>Balanço de Quem Deve a Quem</h2>
-          <div id="split-balance-container" class="goal-planning-box">Nenhuma despesa partilhada registada.</div>
         </section>
       </div>
 
