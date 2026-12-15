@@ -44,8 +44,7 @@
         <h3>Comprovativo da Operação</h3>
         <button type="button" class="btn-secondary" onclick="closeReceiptModal()" style="padding: 5px 12px;">✕ Fechar</button>
       </div>
-      <div id="receipt-preview-body" style="flex: 1; overflow: auto; text-align: center; display: flex; justify-content: center; align-items: center; min-height: 300px; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 10px;">
-      </div>
+      <div id="receipt-preview-body" style="flex: 1; overflow: auto; text-align: center; display: flex; justify-content: center; align-items: center; min-height: 300px; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 10px;"></div>
     </div>
   </div>
 
@@ -137,22 +136,10 @@
       <h2>Criar Conta Profissional</h2>
       <p>Configure o seu acesso seguro à plataforma</p>
       <form id="form-register">
-        <div class="input-group">
-          <label>Nome Completo</label>
-          <input type="text" id="reg-name" required placeholder="Ex: João Silva">
-        </div>
-        <div class="input-group">
-          <label>E-mail</label>
-          <input type="email" id="reg-email" required placeholder="seu@email.com">
-        </div>
-        <div class="input-group">
-          <label>NIF ou Documento</label>
-          <input type="text" id="reg-doc" required placeholder="000.000.000" maxlength="18">
-        </div>
-        <div class="input-group">
-          <label>Telefone / WhatsApp</label>
-          <input type="tel" id="reg-phone" required placeholder="912345678" maxlength="15">
-        </div>
+        <div class="input-group"><label>Nome Completo</label><input type="text" id="reg-name" required placeholder="Ex: João Silva"></div>
+        <div class="input-group"><label>E-mail</label><input type="email" id="reg-email" required placeholder="seu@email.com"></div>
+        <div class="input-group"><label>NIF ou Documento</label><input type="text" id="reg-doc" required placeholder="000.000.000" maxlength="18"></div>
+        <div class="input-group"><label>Telefone / WhatsApp</label><input type="tel" id="reg-phone" required placeholder="912345678" maxlength="15"></div>
         <div class="input-group">
           <label>Perfil de Utilização</label>
           <select id="reg-profile" class="select-styled">
@@ -160,10 +147,7 @@
             <option value="Empresarial">Pessoa Coletiva (Empresa / Empresário)</option>
           </select>
         </div>
-        <div class="input-group">
-          <label>Palavra-passe de Acesso</label>
-          <input type="password" id="reg-password" required placeholder="••••••••" minlength="8">
-        </div>
+        <div class="input-group"><label>Palavra-passe de Acesso</label><input type="password" id="reg-password" required placeholder="••••••••" minlength="8"></div>
         <button type="submit" class="btn-primary">Finalizar Registo Seguro</button>
       </form>
       <div class="switch-auth">Já possui conta? <a href="#" id="go-to-login">Iniciar Sessão</a></div>
@@ -174,10 +158,7 @@
       <h2>Recuperar Palavra-passe</h2>
       <p>Introduza o seu e-mail registado para receber o link de redefinição.</p>
       <form id="form-forgot">
-        <div class="input-group">
-          <label>E-mail Registado</label>
-          <input type="email" id="forgot-email" required placeholder="seu@email.com">
-        </div>
+        <div class="input-group"><label>E-mail Registado</label><input type="email" id="forgot-email" required placeholder="seu@email.com"></div>
         <button type="submit" class="btn-primary">Enviar Link por E-mail</button>
       </form>
       <div class="switch-auth"><a href="#" id="go-to-login-from-forgot">Voltar ao Início de Sessão</a></div>
@@ -188,10 +169,7 @@
       <h2>Verificação em Duas Etapas</h2>
       <p>Introduza o código de 6 dígitos da sua aplicação autenticadora.</p>
       <form id="form-mfa-verify">
-        <div class="input-group">
-          <label>Código</label>
-          <input type="text" id="mfa-code-input" required placeholder="000000" maxlength="6" inputmode="numeric">
-        </div>
+        <div class="input-group"><label>Código</label><input type="text" id="mfa-code-input" required placeholder="000000" maxlength="6" inputmode="numeric"></div>
         <button type="submit" class="btn-primary">Verificar e Entrar</button>
       </form>
     </div>
@@ -201,10 +179,7 @@
       <h2>Criar Nova Palavra-passe</h2>
       <p>Introduza a sua nova palavra-passe de acesso.</p>
       <form id="form-reset-password">
-        <div class="input-group">
-          <label>Nova Palavra-passe</label>
-          <input type="password" id="new-password" required placeholder="••••••••" minlength="8">
-        </div>
+        <div class="input-group"><label>Nova Palavra-passe</label><input type="password" id="new-password" required placeholder="••••••••" minlength="8"></div>
         <button type="submit" class="btn-primary">Atualizar Palavra-passe</button>
       </form>
     </div>
@@ -246,16 +221,13 @@
             <p class="subtitle">Bem-vindo(a), <strong id="user-display-name">Utilizador</strong> <small style="opacity: 0.6;">(Dica: Pressione <code>N</code> p/ novo lançamento, <code>Ctrl+K</code> p/ pesquisar)</small></p>
           </div>
           <div class="month-filter-box">
-            <button onclick="requestPushNotificationPermission()" class="btn-secondary" id="btn-push-notify" title="Ativar Notificações no Dispositivo">🔔 Notificações Push</button>
+            <button onclick="requestPushNotificationPermission()" class="btn-secondary" id="btn-push-notify" title="Ativar Notificações">🔔 Notificações Push</button>
             <button onclick="toggleStealthMode()" class="btn-secondary" id="btn-stealth" title="Ocultar/Mostrar Valores">👁️ Modo Privado</button>
             <button onclick="sincronizarContaBancaria()" class="btn-primary" style="background: #a855f7; font-size: 0.85rem; padding: 8px 12px;" id="btn-open-finance">🏦 Ligar Banco (Open Finance)</button>
-
             <label for="month-picker">📅 Mês:</label>
             <input type="month" id="month-picker" class="month-input">
             <label for="dash-account-filter">💼 Conta:</label>
-            <select id="dash-account-filter" class="month-input">
-              <option value="">Todas as contas</option>
-            </select>
+            <select id="dash-account-filter" class="month-input"><option value="">Todas as contas</option></select>
             <button id="btn-clear-month" class="btn-secondary">Ver Tudo</button>
           </div>
         </header>
@@ -266,50 +238,27 @@
         </div>
 
         <section class="cards-grid">
-          <div class="card receita">
-            <h3>Total Receitas</h3>
-            <div class="value" id="val-receita">R$ 0,00</div>
-          </div>
-          <div class="card despesa">
-            <h3>Total Despesas</h3>
-            <div class="value" id="val-despesa">R$ 0,00</div>
-          </div>
-          <div class="card saldo">
-            <h3>Balanço Geral</h3>
-            <div class="value" id="val-saldo">R$ 0,00</div>
-          </div>
+          <div class="card receita"><h3>Total Receitas</h3><div class="value" id="val-receita">R$ 0,00</div></div>
+          <div class="card despesa"><h3>Total Despesas</h3><div class="value" id="val-despesa">R$ 0,00</div></div>
+          <div class="card saldo"><h3>Balanço Geral</h3><div class="value" id="val-saldo">R$ 0,00</div></div>
         </section>
 
         <section class="panel-card" style="margin-bottom: 24px;">
           <h2>🔮 Projeção de Fluxo de Caixa Futuro (Saldo Estimado)</h2>
           <p class="subtitle" style="margin-bottom: 16px;">Estimativa automática com base nas suas contas agendadas e recorrências.</p>
           <div class="simulator-results-grid">
-            <div class="simulator-result-card">
-              <span>Próximos 30 Dias</span>
-              <h4 id="forecast-30d" style="color: #a855f7;">R$ 0,00</h4>
-            </div>
-            <div class="simulator-result-card">
-              <span>Próximos 60 Dias</span>
-              <h4 id="forecast-60d" style="color: #3b82f6;">R$ 0,00</h4>
-            </div>
-            <div class="simulator-result-card">
-              <span>Próximos 90 Dias</span>
-              <h4 id="forecast-90d" style="color: #10b981;">R$ 0,00</h4>
-            </div>
+            <div class="simulator-result-card"><span>Próximos 30 Dias</span><h4 id="forecast-30d" style="color: #a855f7;">R$ 0,00</h4></div>
+            <div class="simulator-result-card"><span>Próximos 60 Dias</span><h4 id="forecast-60d" style="color: #3b82f6;">R$ 0,00</h4></div>
+            <div class="simulator-result-card"><span>Próximos 90 Dias</span><h4 id="forecast-90d" style="color: #10b981;">R$ 0,00</h4></div>
           </div>
         </section>
 
         <section class="budget-section" id="budget-card-container">
           <div class="budget-header">
             <h3>🎯 Teto de Limite Financeiro Mensal</h3>
-            <div>
-              <span>Limite: R$ </span>
-              <input type="number" id="budget-limit" value="5000" class="input-budget">
-            </div>
+            <div><span>Limite: R$ </span><input type="number" id="budget-limit" value="5000" class="input-budget"></div>
           </div>
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill" id="budget-progress"></div>
-          </div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="budget-progress"></div></div>
           <div class="budget-status-row">
             <span id="budget-alert-badge" class="badge-alert hidden">⚠️ Limite Crítico!</span>
             <div class="budget-text" id="budget-text">0% do limite utilizado</div>
@@ -318,7 +267,6 @@
 
         <section class="panel-card" id="section-new-trans-card">
           <h2 id="form-title">Novo Lançamento Financeiro</h2>
-
           <div style="margin-bottom: 15px; padding: 12px; background: rgba(168, 85, 247, 0.05); border-radius: 12px; border: 1px dashed var(--border-color);">
             <p id="status-ocr" style="color: var(--accent-purple); font-weight: bold; margin-bottom: 5px; font-size: 14px;"></p>
             <label for="leitor-nota" style="display:block; margin-bottom:5px; font-size: 14px; font-weight:600;">📷 Ler Fatura/Recibo (IA):</label>
@@ -330,13 +278,11 @@
             <div class="form-grid">
               <input type="text" id="trans-desc" placeholder="Descrição da Operação" required>
               <input type="number" step="0.01" id="trans-val" placeholder="Valor (R$)" required min="0.01">
-
               <select id="moeda" required>
                 <option value="BRL">Real (BRL)</option>
                 <option value="USD">Dólar (USD)</option>
                 <option value="EUR">Euro (EUR)</option>
               </select>
-
               <select id="trans-type">
                 <option value="Receita">Entrada (+)</option>
                 <option value="Despesa">Saída (-)</option>
@@ -346,32 +292,21 @@
               <select id="trans-card"></select>
               <input type="date" id="trans-date" required>
               <input type="text" id="trans-tags" placeholder="Etiquetas (ex: trabalho, urgente)">
-
               <div class="input-group" style="grid-column: span 2;">
                 <label for="comprovante" style="font-size: 0.85rem; color: var(--text-muted);">📎 Anexar Comprovativo (Opcional):</label>
                 <input type="file" id="comprovante" accept="image/*, .pdf">
               </div>
             </div>
-
             <div class="form-options">
-              <label class="checkbox-label">
-                <input type="checkbox" id="trans-recurring"> 🔄 Despesa/Receita Recorrente (Mensal)
-              </label>
+              <label class="checkbox-label"><input type="checkbox" id="trans-recurring"> 🔄 Despesa/Receita Recorrente (Mensal)</label>
             </div>
-
             <button type="submit" class="btn-add">Confirmar Lançamento</button>
           </form>
         </section>
 
         <section class="charts-grid">
-          <div class="panel-card">
-            <h2>Balanço Entradas vs Saídas</h2>
-            <canvas id="barChart"></canvas>
-          </div>
-          <div class="panel-card">
-            <h2>Análise por Categoria</h2>
-            <canvas id="doughnutChart"></canvas>
-          </div>
+          <div class="panel-card"><h2>Balanço Entradas vs Saídas</h2><canvas id="barChart"></canvas></div>
+          <div class="panel-card"><h2>Análise por Categoria</h2><canvas id="doughnutChart"></canvas></div>
         </section>
 
         <section class="panel-card">
@@ -391,19 +326,9 @@
               <option value="Despesa">Apenas Saídas</option>
             </select>
           </div>
-
           <div class="table-responsive">
             <table>
-              <thead>
-                <tr>
-                  <th>Data</th>
-                  <th>Descrição</th>
-                  <th>Categoria</th>
-                  <th>Tipo</th>
-                  <th>Valor</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Ações</th></tr></thead>
               <tbody id="table-body"></tbody>
             </table>
           </div>
@@ -413,12 +338,8 @@
       <!-- CARTÕES DE CRÉDITO -->
       <div id="section-cards" class="page-section" style="display: none;">
         <header class="header-bar">
-          <div>
-            <h1>💳 Gestão de Cartões de Crédito</h1>
-            <p class="subtitle">Controle de faturas, limite disponível e datas de vencimento</p>
-          </div>
+          <div><h1>💳 Gestão de Cartões de Crédito</h1><p class="subtitle">Controle de faturas, limite disponível e datas de vencimento</p></div>
         </header>
-
         <section class="panel-card">
           <h2>Adicionar Novo Cartão</h2>
           <form id="form-add-card" onsubmit="handleSaveCard(event)">
@@ -431,7 +352,6 @@
             <button type="submit" class="btn-add">Adicionar Cartão</button>
           </form>
         </section>
-
         <section class="panel-card">
           <h2>Os Seus Cartões e Faturas</h2>
           <div id="cards-list-container" class="cards-grid"></div>
@@ -441,19 +361,11 @@
       <!-- ASSINATURAS -->
       <div id="section-subscriptions" class="page-section" style="display: none;">
         <header class="header-bar">
-          <div>
-            <h1>📦 Gestão de Assinaturas & Contratos</h1>
-            <p class="subtitle">Monitorize gastos mensais fixos com serviços de streaming e licenças</p>
-          </div>
+          <div><h1>📦 Gestão de Assinaturas & Contratos</h1><p class="subtitle">Monitorize gastos mensais fixos com serviços de streaming e licenças</p></div>
         </header>
-
         <section class="cards-grid">
-          <div class="card">
-            <h3>Custo Total Mensal de Assinaturas</h3>
-            <div class="value" id="val-total-subscriptions" style="color: #a855f7;">R$ 0,00</div>
-          </div>
+          <div class="card"><h3>Custo Total Mensal de Assinaturas</h3><div class="value" id="val-total-subscriptions" style="color: #a855f7;">R$ 0,00</div></div>
         </section>
-
         <section class="panel-card">
           <h2>Nova Assinatura</h2>
           <form id="form-subscription" onsubmit="handleSaveSubscription(event)">
@@ -470,20 +382,11 @@
             <button type="submit" class="btn-add">Registar Assinatura</button>
           </form>
         </section>
-
         <section class="panel-card">
           <h2>Assinaturas Ativas</h2>
           <div class="table-responsive">
             <table>
-              <thead>
-                <tr>
-                  <th>Serviço</th>
-                  <th>Categoria</th>
-                  <th>Dia de Cobrança</th>
-                  <th>Valor Mensal</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Serviço</th><th>Categoria</th><th>Dia de Cobrança</th><th>Valor Mensal</th><th>Ações</th></tr></thead>
               <tbody id="subscriptions-table-body"></tbody>
             </table>
           </div>
@@ -493,12 +396,8 @@
       <!-- DIVISÃO DE GASTOS -->
       <div id="section-split" class="page-section" style="display: none;">
         <header class="header-bar">
-          <div>
-            <h1>🤝 Divisão de Gastos & Grupos</h1>
-            <p class="subtitle">Divida despesas de viagens, casa ou eventos com amigos e parceiros</p>
-          </div>
+          <div><h1>🤝 Divisão de Gastos & Grupos</h1><p class="subtitle">Divida despesas de viagens, casa ou eventos com amigos e parceiros</p></div>
         </header>
-
         <section class="panel-card">
           <h2>Adicionar Despesa Partilhada</h2>
           <form id="form-split-expense" onsubmit="handleSaveSplitExpense(event)">
@@ -511,7 +410,6 @@
             <button type="submit" class="btn-add">Calcular e Registar Divisão</button>
           </form>
         </section>
-
         <section class="panel-card">
           <h2>Balanço de Quem Deve a Quem</h2>
           <div id="split-balance-container" class="goal-planning-box">Nenhuma despesa partilhada registada.</div>
@@ -521,12 +419,8 @@
       <!-- CONTAS A PAGAR -->
       <div id="section-bills" class="page-section" style="display: none;">
         <header class="header-bar">
-          <div>
-            <h1>Contas a Pagar & Vencimentos</h1>
-            <p class="subtitle">Gerencie as suas obrigações financeiras futuras</p>
-          </div>
+          <div><h1>Contas a Pagar & Vencimentos</h1><p class="subtitle">Gerencie as suas obrigações financeiras futuras</p></div>
         </header>
-
         <section class="panel-card">
           <h2>Agendar Nova Conta</h2>
           <form id="form-bill">
@@ -535,27 +429,16 @@
               <input type="number" step="0.01" id="bill-val" placeholder="Valor (R$)" required min="0.01">
               <input type="date" id="bill-duedate" required>
               <select id="bill-account"></select>
-              <label class="checkbox-label" style="grid-column: span 2;">
-                <input type="checkbox" id="bill-recurring"> 🔄 Conta Recorrente (Mensal)
-              </label>
+              <label class="checkbox-label" style="grid-column: span 2;"><input type="checkbox" id="bill-recurring"> 🔄 Conta Recorrente (Mensal)</label>
             </div>
             <button type="submit" class="btn-add">Agendar Conta</button>
           </form>
         </section>
-
         <section class="panel-card">
           <h2>As Suas Contas Agendadas</h2>
           <div class="table-responsive">
             <table>
-              <thead>
-                <tr>
-                  <th>Vencimento</th>
-                  <th>Descrição</th>
-                  <th>Valor</th>
-                  <th>Estado</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Vencimento</th><th>Descrição</th><th>Valor</th><th>Estado</th><th>Ações</th></tr></thead>
               <tbody id="bills-table-body"></tbody>
             </table>
           </div>
@@ -565,12 +448,8 @@
       <!-- CATEGORIAS -->
       <div id="section-categories" class="page-section" style="display: none;">
         <header class="header-bar">
-          <div>
-            <h1>Gestor de Categorias & Metas</h1>
-            <p class="subtitle">Crie categorias personalizadas e defina limites por área</p>
-          </div>
+          <div><h1>Gestor de Categorias & Metas</h1><p class="subtitle">Crie categorias personalizadas e defina limites por área</p></div>
         </header>
-
         <section class="panel-card">
           <h2>Adicionar Nova Categoria</h2>
           <form id="form-add-category">
@@ -581,7 +460,6 @@
             </div>
           </form>
         </section>
-
         <section class="panel-card">
           <h2>As Suas Categorias</h2>
           <div id="categories-list-container" class="cards-grid"></div>
@@ -591,12 +469,8 @@
       <!-- PLANEAMENTO -->
       <div id="section-goals" class="page-section" style="display: none;">
         <header class="header-bar">
-          <div>
-            <h1>🎯 Planeamento de Metas</h1>
-            <p class="subtitle">Defina objetivos e acompanhe o progresso de poupança</p>
-          </div>
+          <div><h1>🎯 Planeamento de Metas</h1><p class="subtitle">Defina objetivos e acompanhe o progresso de poupança</p></div>
         </header>
-
         <section class="panel-card">
           <h2>Criar Planeamento</h2>
           <form id="form-goal">
@@ -611,12 +485,10 @@
             <button type="submit" class="btn-add">Criar Meta</button>
           </form>
         </section>
-
         <section class="panel-card">
           <h2>Resumo de Planeamento</h2>
           <div id="planning-summary-box" class="goal-planning-box">A carregar...</div>
         </section>
-
         <section class="panel-card">
           <h2>O Seu Progresso</h2>
           <div id="goals-list-container" class="cards-grid"></div>
@@ -626,32 +498,17 @@
       <!-- INVESTIMENTOS -->
       <div id="section-investments" class="page-section" style="display: none;">
         <header class="header-bar">
-          <div>
-            <h1>📈 Investimentos & Rebalanceamento</h1>
-            <p class="subtitle">Acompanhe ativos e consulte a alocação da sua carteira</p>
-          </div>
+          <div><h1>📈 Investimentos & Rebalanceamento</h1><p class="subtitle">Acompanhe ativos e consulte a alocação da sua carteira</p></div>
         </header>
-
         <section class="cards-grid">
-          <div class="card">
-            <h3>Total Investido</h3>
-            <div class="value" id="val-investido">R$ 0,00</div>
-          </div>
-          <div class="card">
-            <h3>Valor Atual</h3>
-            <div class="value" id="val-atual-investimentos">R$ 0,00</div>
-          </div>
-          <div class="card">
-            <h3>Rentabilidade</h3>
-            <div class="value" id="val-rentabilidade">0%</div>
-          </div>
+          <div class="card"><h3>Total Investido</h3><div class="value" id="val-investido">R$ 0,00</div></div>
+          <div class="card"><h3>Valor Atual</h3><div class="value" id="val-atual-investimentos">R$ 0,00</div></div>
+          <div class="card"><h3>Rentabilidade</h3><div class="value" id="val-rentabilidade">0%</div></div>
         </section>
-
         <section class="panel-card">
           <h2>Gráfico de Alocação Atual da Carteira</h2>
           <canvas id="rebalanceChart"></canvas>
         </section>
-
         <section class="panel-card">
           <h2>Novo Ativo</h2>
           <form id="form-investment">
@@ -671,23 +528,11 @@
             <button type="submit" class="btn-add">Adicionar Ativo</button>
           </form>
         </section>
-
         <section class="panel-card">
           <h2>A Sua Carteira</h2>
           <div class="table-responsive">
             <table>
-              <thead>
-                <tr>
-                  <th>Ativo</th>
-                  <th>Tipo</th>
-                  <th>Qtd.</th>
-                  <th>Preço Médio</th>
-                  <th>Preço Atual</th>
-                  <th>Valor Atual</th>
-                  <th>Rentabilidade</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Ativo</th><th>Tipo</th><th>Qtd.</th><th>Preço Médio</th><th>Preço Atual</th><th>Valor Atual</th><th>Rentabilidade</th><th>Ações</th></tr></thead>
               <tbody id="investments-table-body"></tbody>
             </table>
           </div>
@@ -697,12 +542,8 @@
       <!-- SIMULADOR -->
       <div id="section-simulator" class="page-section" style="display: none;">
         <header class="header-bar">
-          <div>
-            <h1>Simulador de Juros Compostos</h1>
-            <p class="subtitle">Projete o crescimento de longo prazo do seu património</p>
-          </div>
+          <div><h1>Simulador de Juros Compostos</h1><p class="subtitle">Projete o crescimento de longo prazo do seu património</p></div>
         </header>
-
         <section class="panel-card">
           <form id="form-simulator" onsubmit="event.preventDefault(); calcularJurosCompostos();">
             <div class="form-grid">
@@ -719,21 +560,14 @@
             <div class="simulator-result-card"><span>Juros</span><h4 id="sim-res-interest" style="color: #10b981;">R$ 0,00</h4></div>
           </div>
         </section>
-
-        <section class="panel-card">
-          <canvas id="simulatorChart"></canvas>
-        </section>
+        <section class="panel-card"><canvas id="simulatorChart"></canvas></section>
       </div>
 
       <!-- CONTAS & CARTEIRAS -->
       <div id="section-accounts" class="page-section" style="display: none;">
         <header class="header-bar">
-          <div>
-            <h1>💼 Contas & Carteiras</h1>
-            <p class="subtitle">Gerencie o saldo de instituições bancárias e carteiras virtuais</p>
-          </div>
+          <div><h1>💼 Contas & Carteiras</h1><p class="subtitle">Gerencie o saldo de instituições bancárias e carteiras virtuais</p></div>
         </header>
-
         <section class="panel-card">
           <h2>Nova Conta</h2>
           <form id="form-account">
@@ -744,12 +578,10 @@
             <button type="submit" class="btn-add">Criar Conta</button>
           </form>
         </section>
-
         <section class="panel-card">
           <h2>As Suas Contas</h2>
           <div id="accounts-list-container" class="cards-grid"></div>
         </section>
-
         <section class="panel-card">
           <h2>👥 Partilha de Conta com Outro Utilizador</h2>
           <form id="form-share-invite">
@@ -765,12 +597,8 @@
       <!-- PERFIL -->
       <div id="section-profile" class="page-section" style="display: none;">
         <header class="header-bar">
-          <div>
-            <h1>Configurações do Perfil</h1>
-            <p class="subtitle">Gerencie e atualize os seus dados de registo</p>
-          </div>
+          <div><h1>Configurações do Perfil</h1><p class="subtitle">Gerencie e atualize os seus dados de registo</p></div>
         </header>
-
         <section class="panel-card max-w-2xl">
           <h2>Dados da Sua Conta</h2>
           <form id="form-update-profile">
@@ -783,7 +611,6 @@
             <button type="submit" class="btn-primary">Atualizar Dados</button>
           </form>
         </section>
-
         <section class="panel-card max-w-2xl">
           <h2>🔐 Verificação em Duas Etapas (2FA)</h2>
           <p id="mfa-status-text" class="subtitle">A verificar estado...</p>
@@ -794,12 +621,8 @@
       <!-- SUPORTE -->
       <div id="section-support" class="page-section" style="display: none;">
         <header class="header-bar">
-          <div>
-            <h1>Central de Atendimento & Suporte VIP</h1>
-            <p class="subtitle">Precisa de ajuda? A nossa equipa de especialistas está ao dispor</p>
-          </div>
+          <div><h1>Central de Atendimento & Suporte VIP</h1><p class="subtitle">Precisa de ajuda? A nossa equipa de especialistas está ao dispor</p></div>
         </header>
-
         <div class="cards-grid">
           <div class="card" style="padding: 30px; text-align: center;">
             <div style="font-size: 36px; margin-bottom: 12px;">💬</div>
@@ -807,7 +630,6 @@
             <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Tire dúvidas rápidas diretamente com o nosso suporte técnico.</p>
             <a href="https://wa.me/5511999999999?text=Olá!%20Preciso%20de%20ajuda%20no%20FluxoPro." target="_blank" class="btn-primary" style="display: inline-block; text-align: center; text-decoration: none; background: #25d366; color: #fff; font-weight: 600;">Conversar no WhatsApp</a>
           </div>
-
           <div class="card" style="padding: 30px; text-align: center;">
             <div style="font-size: 36px; margin-bottom: 12px;">✉️</div>
             <h3 style="margin-bottom: 8px;">Suporte por E-mail</h3>
@@ -815,7 +637,6 @@
             <a href="mailto:suporte@fluxopro.com?subject=Suporte%20FluxoPro%20-%20Dúvida&body=Olá,%20preciso%20de%20suporte..." class="btn-primary" style="display: inline-block; text-align: center; text-decoration: none; background: #475569; color: #fff; font-weight: 600;">Enviar E-mail</a>
           </div>
         </div>
-
         <section class="panel-card" style="margin-top: 30px;">
           <h2>📩 Enviar Mensagem Direta</h2>
           <form id="form-support-msg" onsubmit="enviarMensagemSuporte(event)">
