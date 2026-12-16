@@ -2439,6 +2439,3 @@ window.enviarMensagemSuporte = function(e) {
 
 </body>
 </html>
-```[cite: 6, 7]
-
-Precisa de fazer alguma alteração nestes códigos ou enviar o `style.css` / `manifest.json`?
