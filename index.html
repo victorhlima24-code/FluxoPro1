@@ -55,7 +55,7 @@
       <p>Isto altera todos os lançamentos recorrentes futuros com a mesma descrição, categoria e tipo.</p>
       <div class="form-grid">
         <input type="text" id="series-new-desc" placeholder="Nova descrição">
-        <input type="number" step="0.01" id="series-new-val" placeholder="Novo valor (R$)">
+        <input type="number" step="0.01" id="series-new-val" placeholder="Novo valor">
       </div>
       <div class="modal-actions">
         <button type="button" id="series-btn-cancel" class="btn-secondary">Cancelar</button>
@@ -122,7 +122,7 @@
           O controlo financeiro definitivo para o seu <span class="landing-gradient">negócio e património</span>.
         </h1>
         <p class="landing-subtitle">
-          Sincronize contas bancárias via Open Finance, processe recibos com Inteligência Artificial e antecipe decisões com relatórios executivos de nível corporativo — tudo num só lugar, seguro e privado.
+          Sincronize contas bancárias via Open Finance, processe recibos com Inteligência Artificial, controle cartões, assinaturas e divisão de gastos com relatórios executivos — tudo num só lugar, seguro e privado.
         </p>
         <div class="landing-cta">
           <button type="button" class="btn-primary landing-cta-primary" onclick="showAuth('register')">
@@ -171,9 +171,19 @@
           <p>Receitas, despesas e balanço em tempo real com gráficos interativos e projeção de fluxo de caixa.</p>
         </div>
         <div class="landing-feature">
-          <div class="landing-feature-icon">🏦</div>
-          <h3>Open Finance (Pluggy)</h3>
-          <p>Ligue as suas contas bancárias com segurança e importe transações automaticamente.</p>
+          <div class="landing-feature-icon">💳</div>
+          <h3>Cartões de Crédito</h3>
+          <p>Acompanhe limites, faturas abertas, fechamento e parcelas mensais de cada cartão.</p>
+        </div>
+        <div class="landing-feature">
+          <div class="landing-feature-icon">🔁</div>
+          <h3>Gestão de Assinaturas</h3>
+          <p>Controle serviços recorrentes mensais ou anuais, veja o custo total e pausa/ativa com 1 clique.</p>
+        </div>
+        <div class="landing-feature">
+          <div class="landing-feature-icon">🤝</div>
+          <h3>Divisão de Gastos</h3>
+          <p>Divida despesas entre participantes de forma igualitária ou personalizada e marque acertos pagos.</p>
         </div>
         <div class="landing-feature">
           <div class="landing-feature-icon">🤖</div>
@@ -191,18 +201,8 @@
           <p>Acompanhe a sua carteira, rentabilidade e alocação por tipo de ativo.</p>
         </div>
         <div class="landing-feature">
-          <div class="landing-feature-icon">📅</div>
-          <h3>Contas a Pagar</h3>
-          <p>Agende as suas obrigações, receba alertas e pague com 1 clique.</p>
-        </div>
-        <div class="landing-feature">
-          <div class="landing-feature-icon">🔐</div>
-          <h3>Segurança de nível bancário</h3>
-          <p>Encriptação AES-256, 2FA nativo e RLS no Supabase — os seus dados só pertencem a você.</p>
-        </div>
-        <div class="landing-feature">
           <div class="landing-feature-icon">📤</div>
-          <h3>Exportações executivas</h3>
+          <h3>Exportações Executivas</h3>
           <p>CSV, PDF, Excel e HTML — relatórios profissionais prontos para partilhar.</p>
         </div>
       </div>
@@ -222,12 +222,12 @@
         <div class="landing-step">
           <div class="landing-step-number">02</div>
           <h3>Sincronize ou adicione</h3>
-          <p>Ligue os seus bancos via Open Finance ou insira os primeiros lançamentos manualmente.</p>
+          <p>Ligue os seus bancos, registe cartões e assinaturas ou insira lançamentos manualmente.</p>
         </div>
         <div class="landing-step">
           <div class="landing-step-number">03</div>
           <h3>Decida com confiança</h3>
-          <p>Consulte relatórios, projeções e insights para tomar decisões financeiras informadas.</p>
+          <p>Consulte relatórios, projeções, divisões de gastos e insights para decidir com rigor.</p>
         </div>
       </div>
     </section>
@@ -337,6 +337,9 @@
         <nav class="sidebar-nav">
           <a href="#" class="nav-item active" id="nav-dash">Painel</a>
           <a href="#" class="nav-item" id="nav-bills">Contas a Pagar</a>
+          <a href="#" class="nav-item" id="nav-cards">Cartão de Crédito</a>
+          <a href="#" class="nav-item" id="nav-subscriptions">Assinaturas</a>
+          <a href="#" class="nav-item" id="nav-splits">Divisão de Gastos</a>
           <a href="#" class="nav-item" id="nav-categories">Categorias</a>
           <a href="#" class="nav-item" id="nav-goals">Planeamento</a>
           <a href="#" class="nav-item" id="nav-investments">Investimentos</a>
@@ -394,7 +397,7 @@
 
         <section class="panel-card" style="margin-bottom: 24px;">
           <h2>🔮 Projeção de Fluxo de Caixa Futuro</h2>
-          <p class="subtitle" style="margin-bottom: 16px;">Estimativa automática com base nas suas contas agendadas e recorrências.</p>
+          <p class="subtitle" style="margin-bottom: 16px;">Estimativa automática com base nas suas contas agendadas, assinaturas e recorrências.</p>
           <div class="simulator-results-grid">
             <div class="simulator-result-card"><span>Próximos 30 Dias</span><h4 id="forecast-30d" style="color: #a855f7;">R$ 0,00</h4></div>
             <div class="simulator-result-card"><span>Próximos 60 Dias</span><h4 id="forecast-60d" style="color: #3b82f6;">R$ 0,00</h4></div>
@@ -416,7 +419,7 @@
         <section class="budget-section" id="budget-card-container">
           <div class="budget-header">
             <h3>🎯 Teto de Limite Financeiro Mensal</h3>
-            <div><span>Limite: R$ </span><input type="number" id="budget-limit" value="5000" class="input-budget"></div>
+            <div><span>Limite: </span><input type="number" id="budget-limit" value="5000" class="input-budget"></div>
           </div>
           <div class="progress-bar-bg"><div class="progress-bar-fill" id="budget-progress"></div></div>
           <div class="budget-status-row">
@@ -436,7 +439,7 @@
             <input type="hidden" id="trans-id">
             <div class="form-grid">
               <input type="text" id="trans-desc" placeholder="Descrição da Operação" required>
-              <input type="number" step="0.01" id="trans-val" placeholder="Valor (R$)" required min="0.01">
+              <input type="number" step="0.01" id="trans-val" placeholder="Valor" required min="0.01">
               <select id="moeda" required>
                 <option value="BRL">Real (BRL)</option>
                 <option value="USD">Dólar (USD)</option>
@@ -547,7 +550,7 @@
           <form id="form-bill">
             <div class="form-grid">
               <input type="text" id="bill-desc" placeholder="Nome da Conta (ex: Renda)" required>
-              <input type="number" step="0.01" id="bill-val" placeholder="Valor (R$)" required min="0.01">
+              <input type="number" step="0.01" id="bill-val" placeholder="Valor" required min="0.01">
               <input type="date" id="bill-duedate" required>
               <select id="bill-account"></select>
               <label class="checkbox-label" style="grid-column: span 2;"><input type="checkbox" id="bill-recurring"> 🔄 Conta Recorrente (Mensal)</label>
@@ -566,6 +569,150 @@
         </section>
       </div>
 
+      <!-- CARTÃO DE CRÉDITO -->
+      <div id="section-cards" class="page-section" style="display: none;">
+        <header class="header-bar">
+          <div><h1>💳 Cartões de Crédito</h1><p class="subtitle">Gerencie limites, faturas abertas e compras parceladas</p></div>
+        </header>
+
+        <section class="cards-grid">
+          <div class="card"><h3>Limite Total</h3><div class="value" id="cc-total-limit" style="color: var(--accent-purple);">R$ 0,00</div></div>
+          <div class="card despesa"><h3>Fatura Atual</h3><div class="value" id="cc-total-invoice">R$ 0,00</div></div>
+          <div class="card receita"><h3>Limite Disponível</h3><div class="value" id="cc-total-available">R$ 0,00</div></div>
+        </section>
+
+        <section class="panel-card">
+          <h2>Adicionar Novo Cartão</h2>
+          <form id="form-credit-card">
+            <div class="form-grid">
+              <input type="text" id="cc-name" placeholder="Nome do Cartão (ex: Nubank Black)" required>
+              <input type="text" id="cc-last4" placeholder="Últimos 4 dígitos (ex: 4821)" maxlength="4" required>
+              <input type="number" step="0.01" id="cc-limit" placeholder="Limite do Cartão" required min="1">
+              <input type="number" id="cc-closing-day" placeholder="Dia de Fechamento (1-31)" min="1" max="31" value="5" required>
+              <input type="number" id="cc-due-day" placeholder="Dia de Vencimento (1-31)" min="1" max="31" value="12" required>
+            </div>
+            <button type="submit" class="btn-add">Guardar Cartão</button>
+          </form>
+        </section>
+
+        <section class="panel-card">
+          <h2>Os Seus Cartões</h2>
+          <div id="credit-cards-list" class="cards-grid"></div>
+        </section>
+
+        <section class="panel-card">
+          <h2>Lançar Compra / Parcela no Cartão</h2>
+          <form id="form-card-charge">
+            <div class="form-grid">
+              <select id="cc-charge-card" required></select>
+              <input type="text" id="cc-charge-desc" placeholder="Descrição da Compra" required>
+              <input type="number" step="0.01" id="cc-charge-val" placeholder="Valor Total ou Parcela" required min="0.01">
+              <input type="number" id="cc-charge-installments" placeholder="Parcelas (1x = à vista)" min="1" max="48" value="1" required>
+              <input type="date" id="cc-charge-date" required>
+            </div>
+            <button type="submit" class="btn-add">Registar Compra no Cartão</button>
+          </form>
+        </section>
+
+        <section class="panel-card">
+          <h2>Compras na Fatura</h2>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Data</th><th>Cartão</th><th>Descrição</th><th>Parcelas</th><th>Valor</th><th>Ações</th></tr></thead>
+              <tbody id="card-charges-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ASSINATURAS -->
+      <div id="section-subscriptions" class="page-section" style="display: none;">
+        <header class="header-bar">
+          <div><h1>🔁 Gestão de Assinaturas</h1><p class="subtitle">Controle serviços recorrentes, custo mensal e próximas cobranças</p></div>
+        </header>
+
+        <section class="cards-grid">
+          <div class="card despesa"><h3>Custo Mensal Estimado</h3><div class="value" id="sub-monthly-total">R$ 0,00</div></div>
+          <div class="card"><h3>Custo Anual Estimado</h3><div class="value" id="sub-yearly-total" style="color: var(--accent-purple);">R$ 0,00</div></div>
+          <div class="card receita"><h3>Assinaturas Ativas</h3><div class="value" id="sub-active-count">0</div></div>
+        </section>
+
+        <section class="panel-card">
+          <h2>Nova Assinatura</h2>
+          <form id="form-subscription">
+            <div class="form-grid">
+              <input type="text" id="sub-name" placeholder="Serviço (ex: Netflix, Spotify, Cloud)" required>
+              <input type="number" step="0.01" id="sub-val" placeholder="Valor da Cobrança" required min="0.01">
+              <select id="sub-cycle">
+                <option value="Mensal">Mensal</option>
+                <option value="Anual">Anual</option>
+              </select>
+              <input type="date" id="sub-next-date" required>
+              <select id="sub-account"></select>
+            </div>
+            <button type="submit" class="btn-add">Adicionar Assinatura</button>
+          </form>
+        </section>
+
+        <section class="panel-card">
+          <h2>As Suas Assinaturas</h2>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Serviço</th><th>Ciclo</th><th>Próxima Cobrança</th><th>Valor</th><th>Estado</th><th>Ações</th></tr></thead>
+              <tbody id="subscriptions-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- DIVISÃO DE GASTOS -->
+      <div id="section-splits" class="page-section" style="display: none;">
+        <header class="header-bar">
+          <div><h1>🤝 Divisão de Gastos</h1><p class="subtitle">Divida despesas entre pessoas, acompanhe saldos e registe acertos</p></div>
+        </header>
+
+        <section class="cards-grid">
+          <div class="card"><h3>Total em Gastos Partilhados</h3><div class="value" id="split-total-expenses" style="color: var(--accent-purple);">R$ 0,00</div></div>
+          <div class="card receita"><h3>A Receber de Outros</h3><div class="value" id="split-to-receive">R$ 0,00</div></div>
+          <div class="card despesa"><h3>Pendente de Acerto</h3><div class="value" id="split-pending-amount">R$ 0,00</div></div>
+        </section>
+
+        <section class="panel-card">
+          <h2>Novo Gasto Partilhado</h2>
+          <form id="form-expense-split">
+            <div class="form-grid">
+              <input type="text" id="split-desc" placeholder="Descrição (ex: Jantar, Viagem, Renda)" required>
+              <input type="number" step="0.01" id="split-val" placeholder="Valor Total" required min="0.01">
+              <input type="text" id="split-payer" placeholder="Quem pagou? (ex: Eu)" value="Eu" required>
+              <input type="text" id="split-participants" placeholder="Participantes separados por vírgula (ex: Eu, Ana, Bruno)" required>
+              <select id="split-mode">
+                <option value="equal">Divisão Igualitária</option>
+                <option value="custom">Divisão Personalizada (R$ por participante)</option>
+              </select>
+              <input type="date" id="split-date" required>
+            </div>
+            <div id="split-custom-inputs" class="form-grid" style="display: none; margin-top: 10px;"></div>
+            <div id="split-preview" class="goal-planning-box" style="margin-top: 10px;">Preencha o valor e os participantes para pré-visualizar a divisão.</div>
+            <button type="submit" class="btn-add">Guardar Divisão</button>
+          </form>
+        </section>
+
+        <section class="panel-card">
+          <h2>Resumo por Participante</h2>
+          <div id="split-balances-list" class="cards-grid"></div>
+        </section>
+
+        <section class="panel-card">
+          <h2>Histórico de Gastos Partilhados</h2>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Data</th><th>Descrição</th><th>Pago por</th><th>Valor Total</th><th>Divisão</th><th>Estado</th><th>Ações</th></tr></thead>
+              <tbody id="splits-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
       <!-- CATEGORIAS -->
       <div id="section-categories" class="page-section" style="display: none;">
         <header class="header-bar">
@@ -576,7 +723,7 @@
           <form id="form-add-category">
             <div class="form-grid">
               <input type="text" id="cat-name-input" placeholder="Nome da Categoria" required>
-              <input type="number" step="0.01" id="cat-limit-input" placeholder="Meta de Gastos R$">
+              <input type="number" step="0.01" id="cat-limit-input" placeholder="Meta de Gastos">
               <button type="submit" class="btn-add">Criar Categoria</button>
             </div>
           </form>
@@ -597,8 +744,8 @@
           <form id="form-goal">
             <div class="form-grid">
               <input type="text" id="goal-name" placeholder="Nome da Meta" required>
-              <input type="number" step="0.01" id="goal-target" placeholder="Valor Desejado (R$)" required min="0.01">
-              <input type="number" step="0.01" id="goal-saved-initial" placeholder="Valor Já Guardado (R$)" min="0">
+              <input type="number" step="0.01" id="goal-target" placeholder="Valor Desejado" required min="0.01">
+              <input type="number" step="0.01" id="goal-saved-initial" placeholder="Valor Já Guardado" min="0">
               <input type="date" id="goal-start-date">
               <input type="date" id="goal-deadline" placeholder="Data Limite">
             </div>
@@ -643,8 +790,8 @@
                 <option value="Cripto">Criptomoeda</option>
               </select>
               <input type="number" step="0.00000001" id="inv-qty" placeholder="Quantidade" required min="0.00000001">
-              <input type="number" step="0.01" id="inv-avg-price" placeholder="Preço Médio (R$)" required min="0.01">
-              <input type="number" step="0.01" id="inv-current-price" placeholder="Preço Atual (R$)" required min="0.01">
+              <input type="number" step="0.01" id="inv-avg-price" placeholder="Preço Médio" required min="0.01">
+              <input type="number" step="0.01" id="inv-current-price" placeholder="Preço Atual" required min="0.01">
             </div>
             <button type="submit" class="btn-add">Adicionar Ativo</button>
           </form>
@@ -694,7 +841,7 @@
           <form id="form-account">
             <div class="form-grid">
               <input type="text" id="account-name" placeholder="Nome da Conta" required>
-              <input type="number" step="0.01" id="account-initial" placeholder="Saldo Inicial (R$)" value="0">
+              <input type="number" step="0.01" id="account-initial" placeholder="Saldo Inicial" value="0">
             </div>
             <button type="submit" class="btn-add">Criar Conta</button>
           </form>
